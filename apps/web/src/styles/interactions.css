@@ -1,7 +1,4 @@
 :root {
-  --rm-control-duration: 160ms;
-  --rm-card-duration: 200ms;
-  --rm-interaction-ease: cubic-bezier(0.2, 0.65, 0.3, 1);
   --rm-edge-highlight: inset 0 0 0 1px theme(colors.brand.DEFAULT / 12%);
   --rm-press-shadow: inset 0 1px 3px theme(colors.ink / 18%);
   --rm-primary-highlight: inset 0 1px 0 0 rgb(255 255 255 / 22%);

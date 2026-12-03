@@ -9,7 +9,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, IconButton, styles } from "./ui";
+import { useReducedMotion } from "./HoverPressable";
+import { colors, IconButton, radius, spacing, styles } from "./ui";
 
 export function Sheet({
   visible,
@@ -25,11 +26,12 @@ export function Sheet({
   footer?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reducedMotion ? "none" : "slide"}
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
@@ -38,7 +40,7 @@ export function Sheet({
           flex: 1,
           justifyContent: "flex-end",
           backgroundColor: `${colors.text}66`,
-          paddingTop: insets.top + 24,
+          paddingTop: insets.top + spacing.xl,
         }}
       >
         <Pressable
@@ -51,8 +53,8 @@ export function Sheet({
           accessibilityViewIsModal
           style={{
             backgroundColor: colors.card,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
+            borderTopLeftRadius: radius.modal,
+            borderTopRightRadius: radius.modal,
             overflow: "hidden",
             maxHeight: "90%",
             width: "100%",
@@ -65,14 +67,14 @@ export function Sheet({
               styles.row,
               {
                 justifyContent: "space-between",
-                paddingHorizontal: 16,
-                paddingVertical: 12,
+                paddingHorizontal: spacing.lg,
+                paddingVertical: spacing.md,
                 borderBottomWidth: 1,
                 borderColor: colors.border,
               },
             ]}
           >
-            <Text style={[styles.heading, { flex: 1 }]}>{title}</Text>
+            <Text accessibilityRole="header" style={[styles.heading, { flex: 1 }]}>{title}</Text>
             <IconButton label="Đóng" icon="close" onPress={onClose} />
           </View>
           <ScrollView
@@ -81,9 +83,9 @@ export function Sheet({
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
             contentContainerStyle={{
-              padding: 16,
-              paddingBottom: Math.max(24, insets.bottom + 16),
-              gap: 16,
+              padding: spacing.lg,
+              paddingBottom: Math.max(spacing.xl, insets.bottom + spacing.lg),
+              gap: spacing.lg,
             }}
           >
             {children}
@@ -91,8 +93,8 @@ export function Sheet({
           {footer && (
             <View
               style={{
-                padding: 16,
-                paddingBottom: Math.max(16, insets.bottom),
+                padding: spacing.lg,
+                paddingBottom: Math.max(spacing.lg, insets.bottom),
                 backgroundColor: colors.card,
                 borderTopWidth: 1,
                 borderColor: colors.border,

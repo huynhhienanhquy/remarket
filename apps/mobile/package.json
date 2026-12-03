@@ -18,7 +18,6 @@
     "build:development": "pnpm dlx eas-cli build --profile development --platform all"
   },
   "dependencies": {
-    "@copilotkit/react-native": "1.85.0",
     "@expo/dom-webview": "~58.0.2",
     "@expo/metro-runtime": "~58.0.16",
     "@expo/vector-icons": "^15.0.2",

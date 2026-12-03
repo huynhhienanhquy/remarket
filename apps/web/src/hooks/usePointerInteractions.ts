@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { createPerimeterHover, ICON_HITS } from "./perimeterHover";
+import { createPerimeterHover, ICON_HITS, OVERLAY } from "./perimeterHover";
 
 const POINTER_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 const DIRECTIONAL = ".rm-card-action, .rm-table-action";
 const TRACKED = `${DIRECTIONAL}, .rm-card-tile, .rm-card-feature, .rm-button-primary, .rm-button-secondary, .admin-primary, ${ICON_HITS}`;
 const HIT_AREAS = `${TRACKED}, button, a[href], input, select, textarea, summary, [role="button"]`;
-const UNAVAILABLE = ':disabled, [aria-disabled="true"], [aria-busy="true"]';
-const OVERLAY = '[aria-modal="true"], [role="menu"], [data-copilot-popup]';
+const UNAVAILABLE = ':disabled, [aria-disabled="true"], [aria-busy="true"], [inert] *';
 const ACTIVE = "data-pointer-active";
 const SIDE = "data-pointer-side";
 const X = "--rm-pointer-x";

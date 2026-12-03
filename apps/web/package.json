@@ -12,7 +12,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@copilotkit/react-core": "1.85.0",
     "@remarket/api-client": "workspace:*",
     "@remarket/shared": "workspace:*",
     "@tanstack/react-query": "^5.62.7",

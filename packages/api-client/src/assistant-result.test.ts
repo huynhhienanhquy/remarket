@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAssistantResult } from "./assistant-results";
+import { parseAssistantResult } from "./assistant-result.js";
 
 describe("assistant tool results", () => {
   it("accepts approved FAQ links and rejects unrecognized destinations", () => {

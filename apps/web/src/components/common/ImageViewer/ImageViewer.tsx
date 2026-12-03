@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { ProductImage } from "@remarket/shared";
+import { IconButton } from "../Button/IconButton";
 import { useDialogBehavior } from "../Dialog/Dialog";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "../Icon/Icon";
 import { MarketplaceImage } from "../MarketplaceImage/MarketplaceImage";
@@ -52,14 +53,13 @@ export function ImageViewer({ images, startIndex, onClose, alt }: ImageViewerPro
         <p className="t-label text-white" aria-live="polite">
           {clampIndex(index, images.length) + 1}/{images.length}
         </p>
-        <button
-          type="button"
+        <IconButton
           onClick={onClose}
           aria-label="Đóng ảnh xem"
-          className="flex h-11 w-11 items-center justify-center rounded-control text-white transition-colors hover:bg-white/10"
+          className="text-white hover:bg-white/10"
         >
           <XIcon />
-        </button>
+        </IconButton>
       </div>
 
       <div

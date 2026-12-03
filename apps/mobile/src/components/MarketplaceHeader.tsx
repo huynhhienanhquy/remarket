@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigationCounts } from "../services/use-navigation-counts";
 import { useSession } from "../services/session-context";
 import { useAssistantAvailability } from "../services/assistant";
-import { colors, IconButton, layout, styles } from "./ui";
+import { colors, contentGutter, IconButton, layout, styles } from "./ui";
 
 export function Logo() {
   const router = useRouter();
@@ -89,7 +89,7 @@ export function MarketplaceHeader({
           width: "100%",
           maxWidth: layout.maxWidth,
           alignSelf: "center",
-          paddingHorizontal: width >= 1024 ? 32 : width >= 640 ? 24 : 16,
+          paddingHorizontal: contentGutter(width),
         }}
       >
         <View

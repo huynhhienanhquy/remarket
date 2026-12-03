@@ -28,7 +28,7 @@ export function AdminUserProducts({ userId }: { userId: string }) {
   return (
     <section aria-label="Sản phẩm của người dùng" className="space-y-4 border-t border-line pt-6">
       <h3 className="t-h3 text-ink">Sản phẩm của người dùng</h3>
-      <Tabs tabs={FILTERS} value={status} onChange={(value) => { setStatus(value); setPage(1); }} ariaLabel="Trạng thái sản phẩm của người dùng" />
+      <Tabs mode="filters" tabs={FILTERS} value={status} onChange={(value) => { setStatus(value); setPage(1); }} ariaLabel="Trạng thái sản phẩm của người dùng" />
       {query.isPending ? <p role="status" className="t-body text-muted">Đang tải sản phẩm…</p>
         : query.isError ? <QueryErrorAlert error={query.error} onRetry={() => query.refetch()} />
         : <>

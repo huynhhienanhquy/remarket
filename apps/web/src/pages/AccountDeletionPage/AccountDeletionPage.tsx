@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../contexts/SessionContext";
 import { http } from "../../services/http";
 import { Button } from "../../components/common/Button/Button";
+import { Checkbox } from "../../components/common/Choice/Choice";
 import { InlineAlert } from "../../components/common/InlineAlert/InlineAlert";
 import { PasswordInput } from "../../components/common/Input/PasswordInput";
 
@@ -65,14 +66,11 @@ export function AccountDeletionPage() {
               required
             />
           </label>
-          <label className="flex items-start gap-3">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            <span>Tôi xác nhận xóa tài khoản và nội dung của mình.</span>
-          </label>
+          <Checkbox
+            label="Tôi xác nhận xóa tài khoản và nội dung của mình."
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
+          />
           {error && <InlineAlert tone="danger" title={error} />}
           <Button
             type="submit"

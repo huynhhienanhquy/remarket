@@ -86,7 +86,7 @@ export function AdminReportsPage() {
       { label: "Tỷ lệ vi phạm xác thực", value: formatAdminPercent(summary?.confirmed_rate), icon: "flag", note: "Trên các báo cáo đã xử lý" },
     ]} />
     <SectionCard className="admin-section-flush" bodyClassName="p-0 lg:p-0">
-      <Tabs tabs={REPORT_TABS.map(item => {
+      <Tabs mode="filters" tabs={REPORT_TABS.map(item => {
         const count = item.value === "PENDING" ? pending : item.value === "RESOLVED" ? summary?.resolved : undefined;
         return { ...item, label: count == null ? item.label : <span className="admin-inline-icon">{item.label}<span className="admin-tab-count" aria-hidden="true">{count}</span></span> };
       })} value={status} onChange={(value) => apply({ status: value === "PENDING" ? null : value })} ariaLabel="Trạng thái báo cáo" />

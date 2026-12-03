@@ -14,22 +14,22 @@ Cập nhật ngày 16/11/2026. **CopilotKit cung cấp trợ lý cho người d�
 | Hạng mục | Lựa chọn | Cách áp dụng |
 | --- | --- | --- |
 | Copilot Runtime | **`@copilotkit/runtime`**, API `/v2` | Trong `@remarket/api`, dùng `CopilotRuntime`, `BuiltInAgent`, `defineTool` và adapter `createCopilotExpressHandler` từ `@copilotkit/runtime/v2/express`. Chạy runtime marketplace trong Express 4 hiện có. AG-UI truyền tin nhắn và kết quả tool qua stream. [Copilot Runtime](https://docs.copilotkit.ai/backend/copilot-runtime) · [Adapter Express](https://docs.copilotkit.ai/openai-agents-python/runtime-server-adapter) · [Server tools](https://docs.copilotkit.ai/server-tools) |
-| Chat web | **`@copilotkit/react-core`**, API `/v2` | Dùng `CopilotKitProvider` và `CopilotPopup` trong marketplace. Dùng `useRenderTool` để hiển thị kết quả tìm kiếm bằng `ProductCard`. [React API v2](https://docs.copilotkit.ai/reference/v2) · [Render kết quả tool](https://docs.copilotkit.ai/reference/hooks/useRenderTool) |
-| Chat Expo | **`@copilotkit/react-native/headless`** | Dùng `CopilotKitProvider`, `useAgent` và giao diện React Native của ReMarket. Chạy spike Metro, streaming, xác thực và hủy lượt trên Android/iOS. [React Native quickstart](https://docs.copilotkit.ai/react-native) |
+| Chat web | **React và component ReMarket** | Tải cửa sổ trợ lý khi mở lần đầu. Kết quả tìm kiếm dùng lại `ProductCard`. |
+| Chat Expo | **React Native và Expo Fetch** | Dùng giao diện ReMarket và API fetch hỗ trợ stream của Expo trên Android và iOS. |
 | Nhà cung cấp mô hình | **OpenAI GPT-5.4 mini** | Dùng `openai:gpt-5.4-mini-2026-03-17` trong `BuiltInAgent`. Runtime gọi Responses API qua `ai` và `@ai-sdk/openai`. Chấm lại bộ mẫu khi đổi snapshot. [Cấu hình Built-in Agent](https://docs.copilotkit.ai/advanced-configuration) · [AI SDK OpenAI](https://ai-sdk.dev/providers/ai-sdk-providers/openai) · [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) |
-| Backend nghiệp vụ | **Express 4 + TypeScript + Zod** | Dùng middleware xác thực, phân quyền và rate limit hiện có. Kiểm tra phiên bản Zod thực tế trong lockfile. Căn chỉnh Zod lên **3.25.x** trong workspace dùng CopilotKit nếu cần, kiểm tra peer dependency trước khi pin phiên bản gói. [Manifest API](../apps/api/package.json) · [Router chính](../apps/api/src/app.ts) · [Yêu cầu SDK React Native](https://docs.copilotkit.ai/react-native) |
+| Backend nghiệp vụ | **Express 4 + TypeScript + Zod** | Dùng middleware xác thực, phân quyền và rate limit hiện có. Kiểm tra phiên bản Zod thực tế trong lockfile. Căn chỉnh Zod lên **3.25.x** trong workspace dùng CopilotKit nếu cần. [Manifest API](../apps/api/package.json) · [Router chính](../apps/api/src/app.ts) |
 | Tìm sản phẩm | **PostgreSQL/Supabase + `searchPublicProducts`** | Mô hình diễn giải câu hỏi thành bộ lọc. Service tìm kiếm lấy dữ liệu trực tiếp từ catalog theo quyền hiện tại. [API sản phẩm](../apps/api/src/routes/products.ts) · [Service tìm kiếm](../apps/api/src/shared/product-search.ts) |
 | Tri thức và lưu trữ | **JSON tiếng Việt trong Git, PostgreSQL + Prisma 5.22** | FAQ/quy định có mã mục và phiên bản, được review qua PR. Truy xuất mục phù hợp bằng từ khóa và bí danh tiếng Việt trong tập tài liệu nhỏ. Lưu phiên chat trong PostgreSQL. [Schema hiện tại](../apps/api/prisma/schema.prisma) |
-| Giao diện nghiệp vụ | **React 19 + Vite** trên web, **Expo Router** trên mobile, **TanStack Query** ở cả hai | CopilotKit quản lý chat và stream. REST để tải thẻ sản phẩm dùng `packages/api-client` cùng DTO từ `packages/shared`. [Web](../apps/web/package.json) · [Expo](../apps/mobile/package.json) · [API client](../packages/api-client/package.json) |
+| Giao diện nghiệp vụ | **React 19 + Vite** trên web, **Expo Router** trên mobile, **TanStack Query** ở cả hai | `@ag-ui/client` xử lý giao thức. Web và Expo dùng chung client stream, vòng đời lượt chat và kiểm tra kết quả tool. Các truy vấn REST dùng `packages/api-client` cùng DTO từ `packages/shared`. [Web](../apps/web/package.json) · [Expo](../apps/mobile/package.json) · [Client stream](../packages/api-client/src/assistant.ts) |
 | Kiểm thử và vận hành | **Vitest, Supertest, Testing Library, PostgreSQL cô lập** | Fake provider trong CI. Chạy bộ đánh giá mô hình thật trên staging với dữ liệu đã ẩn danh, giới hạn lượt gọi. Dùng Render và Supabase theo cấu hình triển khai đang có. [Kiểm tra trong repo](../README.md#kiểm-tra) · [Render](../render.yaml) |
 
-Pin các gói CopilotKit cùng phiên bản đã qua spike. `/v2` là đường dẫn import của API. TypeScript runtime có thể tự host theo tài liệu CopilotKit, vì vậy ngân sách pilot tính nhà cung cấp mô hình và hạ tầng ReMarket đang chạy. FAQ ban đầu truy xuất theo từ khóa và bí danh. Chỉ đánh giá `pg_trgm` hoặc tìm kiếm lai với `pgvector` nếu số liệu pilot cho thấy cần cải thiện độ phủ. [Copilot Runtime tự host](https://docs.copilotkit.ai/backend/copilot-runtime)
+Backend pin Copilot Runtime và dùng đường dẫn import `/v2`. TypeScript runtime có thể tự host theo tài liệu CopilotKit, vì vậy ngân sách pilot tính nhà cung cấp mô hình và hạ tầng ReMarket đang chạy. FAQ ban đầu truy xuất theo từ khóa và bí danh. Chỉ đánh giá `pg_trgm` hoặc tìm kiếm lai với `pgvector` nếu số liệu pilot cho thấy cần cải thiện độ phủ. [Copilot Runtime tự host](https://docs.copilotkit.ai/backend/copilot-runtime)
 
 ## 3. Kiến trúc và API đề xuất
 
 ```mermaid
 flowchart LR
-  UI[Web và Expo với CopilotKit] -->|AG-UI stream| API[Express API ReMarket]
+  UI[Giao diện ReMarket trên web và Expo] -->|AG-UI stream| API[Express API ReMarket]
   API --> AUTH[Xác thực, phân quyền và hạn mức]
   AUTH --> CHAT[Copilot Runtime marketplace]
   CHAT --> AI[OpenAI GPT-5.4 mini]
@@ -41,20 +41,20 @@ flowchart LR
 
 | Endpoint đề xuất | Đầu vào | Đầu ra và quyền |
 | --- | --- | --- |
-| `/api/v1/ai/copilotkit/*` | AG-UI do CopilotKit gửi | Runtime multi-route cho agent `marketplace`. Yêu cầu phiên đăng nhập hợp lệ. |
+| `/api/v1/ai/copilotkit/*` | Request AG-UI | Runtime multi-route cho agent `marketplace`. Yêu cầu phiên đăng nhập hợp lệ. |
 | `POST /api/v1/ai/threads`, `GET /api/v1/ai/threads/:id`, `DELETE /api/v1/ai/threads/:id` | Tạo phiên hoặc nhận mã phiên do server cấp | Cấp ID và quản lý lịch sử phiên của chính người dùng. |
 | `POST /api/v1/ai/products/resolve` | Tối đa 6 ID từ kết quả tool | Trả `ProductListItem` từ DB cho các tin còn đủ điều kiện công khai, kèm URL ảnh được cấp tại thời điểm đọc. |
 
 ### Kết nối CopilotKit với phiên ReMarket
 
-- Web và Expo truyền Bearer token hiện hành qua cấu hình provider. Đồng bộ token khi phiên làm mới và xóa trạng thái chat khi đổi tài khoản hoặc đăng xuất. `runtimeUrl` trỏ tới runtime marketplace, `agentId` là `marketplace` và `useSingleEndpoint={false}` cho multi-route. [Xác thực CopilotKit](https://docs.copilotkit.ai/auth) · [Provider và endpoint](https://docs.copilotkit.ai/backend/runtime-endpoints)
+- Web và Expo lấy Bearer token hiện hành trước mỗi request tới agent `marketplace`. Client ngắt kết nối của phiên cũ khi người dùng đổi tài khoản hoặc đăng xuất. [Client stream](../packages/api-client/src/assistant.ts)
 - Mount runtime sau middleware xác thực và phân quyền của Express. Căn `basePath` với đường dẫn adapter thực tế nhận được, tắt CORS riêng của adapter để dùng cấu hình của ReMarket và kiểm thử với `express.json` hiện có. Xác nhận stream hoạt động qua Vite proxy và đường dẫn triển khai Render hoặc Vercel đang dùng. [Adapter và routing](https://docs.copilotkit.ai/backend/runtime-endpoints) · [CORS hiện có](../apps/api/src/app.ts)
-- Chỉ cho qua các route runtime cần cho client như `info`, `run`, `connect` và `stop` theo phiên bản đã pin. Kiểm tra chủ sở hữu, phạm vi và agent của `threadId` trước mọi thao tác liên quan đến phiên. Lịch sử đi qua REST của ReMarket. Các route mặc định có thể liệt kê hoặc xóa thread toàn runtime, nên chặn ở adapter. [Phạm vi route của runtime](https://docs.copilotkit.ai/backend/runtime-endpoints)
+- Chỉ cho qua các route runtime `info`, `run`, `connect` và `stop`. Kiểm tra chủ sở hữu, phạm vi và agent của `threadId` trước mọi thao tác liên quan đến phiên. REST quản lý danh sách và chi tiết phiên. Stream `connect` nạp bản chụp lịch sử và theo dõi lượt đang chạy. Các route mặc định có thể liệt kê hoặc xóa thread toàn runtime, nên chặn ở adapter. [Phạm vi route của runtime](https://docs.copilotkit.ai/backend/runtime-endpoints)
 - Chuyển danh tính đã xác thực vào server tools bằng ngữ cảnh riêng của mỗi request trong Node.js, ưu tiên `AsyncLocalStorage` và kiểm chứng xuyên suốt streaming trong spike. Tool dừng nếu thiếu ngữ cảnh. `userId`, role, system prompt, tên tool và lịch sử đáng tin cậy do server quyết định từ phiên và dữ liệu lưu trữ. Chỉ nhận tin người dùng mới và tham số AG-UI cần thiết đã kiểm tra. [Server tools](https://docs.copilotkit.ai/server-tools) · [Mô hình xác thực ReMarket](../apps/api/src/app.ts)
 
 ### Chatbot người dùng
 
-1. `CopilotKitProvider` gửi lượt chat đến runtime `marketplace`. API kiểm tra chủ phiên, độ dài và hạn mức, rồi nạp bộ lọc đã xác nhận và lịch sử gần nhất từ PostgreSQL.
+1. Client AG-UI gửi lượt chat đến runtime `marketplace`. API kiểm tra chủ phiên, độ dài và hạn mức, rồi nạp bộ lọc đã xác nhận và lịch sử gần nhất từ PostgreSQL.
 2. Agent chọn server tool `search_products` hoặc `lookup_public_faq`. Prompt yêu cầu hỏi lại khi câu hỏi mơ hồ và chuyển hướng tới hỗ trợ khi thiếu nguồn. Tool tìm kiếm dùng schema Zod cho bản cập nhật gồm `q`, danh mục, tình trạng, tỉnh thành, giá, giao nhận và sắp xếp. Trường bị bỏ qua giữ giá trị cũ. `null` xóa bộ lọc.
 3. `search_products` tra danh mục/tỉnh thành sang mã hợp lệ, kiểm tra enum và chuẩn hóa tiền VND theo logic dùng chung với `GET /products`. “Dưới 8 triệu” trở thành `max_price=7999999` vì bộ lọc giá mặc định là giới hạn bao gồm và VND là số nguyên. Với địa điểm mơ hồ hoặc khoảng giá sai, tool trả yêu cầu làm rõ trước khi truy vấn.
 4. Tool gọi `searchPublicProducts` và trả số lượng, tối đa 6 ID cùng bộ lọc thực thi qua kết quả AG-UI. Renderer gọi `products/resolve` rồi dựng `ProductCard` và link “Xem tất cả”. Giá, ảnh và link chi tiết lấy từ API. Khi không có kết quả, renderer hiện bộ lọc đã áp dụng để người dùng chọn điều kiện muốn nới.
@@ -92,9 +92,9 @@ Dùng `runId` của AG-UI cho lượt chat. API đối chiếu payload khi nhậ
 | Giai đoạn | Ước lượng | Việc cần làm và điều kiện bàn giao |
 | --- | --- | --- |
 | **0. Spike CopilotKit và nguồn dữ liệu** | 3–4 ngày | Pin gói sau khi thử Node 22, Express 4, React 19/Vite và Zod. Chạy một agent có tool, stream qua proxy, kiểm tra ngữ cảnh phiên khi có hai tài khoản, token usage, timeout và đường lưu/replay lịch sử. Chuẩn bị FAQ, chính sách và mẫu tiếng Việt. |
-| **1. Chatbot người dùng trên web** | 6–8 ngày | Mount runtime `marketplace`, triển khai bảng phiên, server tools, `CopilotPopup` và thẻ sản phẩm từ `useRenderTool`. Nghiệm thu tìm kiếm nhiều lượt, FAQ có nguồn, mở lại/xóa phiên và fallback khi stream lỗi. |
+| **1. Chatbot người dùng trên web** | 6–8 ngày | Mount runtime `marketplace`, triển khai bảng phiên, server tools, cửa sổ trợ lý và thẻ sản phẩm. Nghiệm thu tìm kiếm nhiều lượt, FAQ có nguồn, mở lại/xóa phiên và fallback khi stream lỗi. |
 | **2. Pilot web** | 3–5 ngày | Chạy CI và bộ đánh giá staging, review mẫu và bật trợ lý cho nhóm thử nghiệm. Đo chất lượng, chi phí, lỗi và độ trễ. Diễn tập tắt tính năng AI. |
-| **3. Expo và cải tiến** | 4–7 ngày cho Expo | Tích hợp `@copilotkit/react-native/headless` vào marketplace. Kiểm tra build Expo và Metro, môi trường streaming/polyfill, làm mới token, hủy lượt, mạng gián đoạn và deep link trên iOS/Android. Chốt cải tiến tìm kiếm từ kết quả pilot. |
+| **3. Expo và cải tiến** | 4–7 ngày cho Expo | Kết nối màn hình trợ lý Expo với client AG-UI dùng chung. Kiểm tra build Expo và Metro, stream, làm mới token, hủy lượt, mạng gián đoạn và deep link trên iOS/Android. Chốt cải tiến tìm kiếm từ kết quả pilot. |
 
 Tổng ước lượng **12–17 ngày công cho MVP web và đợt pilot**, thêm **4–7 ngày công cho Expo** khi runtime ổn định. Mở rộng tìm kiếm được ước lượng riêng sau pilot.
 

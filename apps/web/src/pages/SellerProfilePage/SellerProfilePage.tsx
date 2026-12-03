@@ -7,6 +7,7 @@ import { Button } from "../../components/common/Button/Button";
 import { ApiImage } from "../../components/common/ApiImage/ApiImage";
 import { EmptyState } from "../../components/common/EmptyState/EmptyState";
 import { InlineAlert } from "../../components/common/InlineAlert/InlineAlert";
+import { useMenu } from "../../components/common/Menu/useMenu";
 import { Pagination } from "../../components/common/Pagination/Pagination";
 import { ProductCard } from "../../components/common/ProductCard/ProductCard";
 import { ProductCardSkeleton, Skeleton } from "../../components/common/Skeleton/Skeleton";
@@ -14,6 +15,7 @@ import { Tabs } from "../../components/common/Tabs/Tabs";
 import { ReportDialog } from "../../components/ReportDialog/ReportDialog";
 
 export function SellerProfilePage() {
+  const menu = useMenu();
   const {
     id,
     searchParams,
@@ -22,8 +24,6 @@ export function SellerProfilePage() {
     viewer,
     reportOpen,
     setReportOpen,
-    menuOpen,
-    setMenuOpen,
     tab,
     page,
     profile,
@@ -112,26 +112,25 @@ export function SellerProfilePage() {
 
           {/* Report lives in a menu at the top-right, hidden for the owner */}
           {!isSelf && (
-            <div className="relative shrink-0 self-start">
+            <div ref={menu.containerRef} className="relative shrink-0 self-start">
               <Button
                 variant="ghost"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
+                {...menu.buttonProps}
                 aria-label="Tùy chọn hồ sơ"
-                onClick={() => setMenuOpen((value) => !value)}
               >
                 ⋯
               </Button>
-              {menuOpen && (
+              {menu.open && (
                 <div
-                  role="menu"
+                  {...menu.menuProps}
                   className="absolute right-0 top-[calc(100%+6px)] z-header w-52 rounded-card border border-line bg-surface p-1.5 shadow-pop"
                 >
                   <button
                     type="button"
                     role="menuitem"
+                    tabIndex={-1}
                     onClick={() => {
-                      setMenuOpen(false);
+                      menu.close();
                       if (!viewer) {
                         navigate(loginPathFor(`/users/${id}`, ""));
                         return;
@@ -150,150 +149,150 @@ export function SellerProfilePage() {
       </section>
 
       {/* Tabs synced to ?tab= */}
-      <div className="mt-6">
-        <Tabs
-          ariaLabel="Nội dung hồ sơ"
-          value={tab}
-          onChange={(value) => setTab(value as "products" | "reviews")}
-          tabs={[
-            { value: "products", label: "Đang bán" },
-            { value: "reviews", label: "Đánh giá" },
-          ]}
-        />
-      </div>
-
-      {tab === "products" ? (
-        <div className="mt-6" aria-busy={products.isFetching || undefined}>
-          {products.isPending ? (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {Array.from({ length: 4 }, (_, index) => (
-                <ProductCardSkeleton key={index} />
-              ))}
-            </div>
-          ) : products.isError ? (
-            <InlineAlert
-              tone="danger"
-              title="Không tải được tin đang bán"
-              action={
-                <Button variant="secondary" onClick={() => products.refetch()}>
-                  Tải lại
-                </Button>
-              }
-            />
-          ) : products.data.items.length === 0 ? (
-            <EmptyState
-              title="Người bán chưa có tin đang bán"
-              description="Quay lại sau để xem các món đồ mới của họ."
-              action={{ label: "Khám phá sản phẩm", to: "/products" }}
-            />
-          ) : (
-            <>
+      <Tabs
+        className="mt-6"
+        ariaLabel="Nội dung hồ sơ"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "products", label: "Đang bán" },
+          { value: "reviews", label: "Đánh giá" },
+        ]}
+      >
+        {tab === "products" ? (
+          <div className="mt-6" aria-busy={products.isFetching || undefined}>
+            {products.isPending ? (
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {products.data.items.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onToggleFavorite={(item) => toggleFavorite(item.id, !item.is_favorited)}
-                  />
+                {Array.from({ length: 4 }, (_, index) => (
+                  <ProductCardSkeleton key={index} />
                 ))}
               </div>
-              <Pagination
-                className="mt-8"
-                page={products.data.meta.page}
-                totalPages={products.data.meta.total_pages}
-                total={products.data.meta.total}
-                onPageChange={(next) => {
-                  const params = new URLSearchParams(searchParams);
-                  params.set("page", String(next));
-                  setSearchParams(params);
-                }}
+            ) : products.isError ? (
+              <InlineAlert
+                tone="danger"
+                title="Không tải được tin đang bán"
+                action={
+                  <Button variant="secondary" onClick={() => products.refetch()}>
+                    Tải lại
+                  </Button>
+                }
               />
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="mt-6" aria-busy={reviews.isFetching || undefined}>
-          {reviews.isPending ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }, (_, index) => (
-                <Skeleton key={index} className="w-full" h="88px" radius="12px" />
-              ))}
-            </div>
-          ) : reviews.isError ? (
-            <InlineAlert
-              tone="danger"
-              title="Không tải được đánh giá"
-              action={
-                <Button variant="secondary" onClick={() => reviews.refetch()}>
-                  Tải lại
-                </Button>
-              }
-            />
-          ) : reviews.data.items.length === 0 ? (
-            <EmptyState
-              title="Chưa có đánh giá"
-              description="Người bán này chưa nhận đánh giá nào."
-            />
-          ) : (
-            <>
-              <ul className="space-y-3">
-                {reviews.data.items.map((review) => (
-                  <li
-                    key={review.id}
-                    className="rm-card-panel rounded-card border border-line bg-surface p-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      {review.reviewer.avatar_url ? (
-                        <ApiImage
-                          src={review.reviewer.avatar_url}
-                          alt=""
-                          className="h-10 w-10 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft t-label text-brand"
-                        >
-                          {review.reviewer.name.trim().slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span className="t-label text-ink">{review.reviewer.name}</span>
-                          <Stars rating={review.rating} />
-                          <time
-                            dateTime={review.created_at}
-                            className="t-meta text-muted"
-                            title={formatDateTime(review.created_at)}
-                          >
-                            {formatRelative(review.created_at)}
-                          </time>
-                        </div>
-                        {review.comment && (
-                          <p className="mt-2 whitespace-pre-wrap t-body text-ink">
-                            {review.comment}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </li>
+            ) : products.data.items.length === 0 ? (
+              <EmptyState
+                title="Người bán chưa có tin đang bán"
+                description="Quay lại sau để xem các món đồ mới của họ."
+                action={{ label: "Khám phá sản phẩm", to: "/products" }}
+              />
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  {products.data.items.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onToggleFavorite={(item) => toggleFavorite(item.id, !item.is_favorited)}
+                    />
+                  ))}
+                </div>
+                <Pagination
+                  className="mt-8"
+                  page={products.data.meta.page}
+                  totalPages={products.data.meta.total_pages}
+                  total={products.data.meta.total}
+                  onPageChange={(next) => {
+                    const params = new URLSearchParams(searchParams);
+                    params.set("page", String(next));
+                    setSearchParams(params);
+                  }}
+                />
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="mt-6" aria-busy={reviews.isFetching || undefined}>
+            {reviews.isPending ? (
+              <div className="space-y-3">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <Skeleton key={index} className="w-full" h="88px" radius="12px" />
                 ))}
-              </ul>
-              <Pagination
-                className="mt-8"
-                page={page}
-                totalPages={Math.max(1, Math.ceil(reviews.data.meta.total / 10))}
-                total={reviews.data.meta.total}
-                onPageChange={(next) => {
-                  const params = new URLSearchParams(searchParams);
-                  params.set("page", String(next));
-                  setSearchParams(params);
-                }}
+              </div>
+            ) : reviews.isError ? (
+              <InlineAlert
+                tone="danger"
+                title="Không tải được đánh giá"
+                action={
+                  <Button variant="secondary" onClick={() => reviews.refetch()}>
+                    Tải lại
+                  </Button>
+                }
               />
-            </>
-          )}
-        </div>
-      )}
+            ) : reviews.data.items.length === 0 ? (
+              <EmptyState
+                title="Chưa có đánh giá"
+                description="Người bán này chưa nhận đánh giá nào."
+              />
+            ) : (
+              <>
+                <ul className="space-y-3">
+                  {reviews.data.items.map((review) => (
+                    <li
+                      key={review.id}
+                      className="rm-card-panel rounded-card border border-line bg-surface p-4"
+                    >
+                      <div className="flex items-start gap-3">
+                        {review.reviewer.avatar_url ? (
+                          <ApiImage
+                            src={review.reviewer.avatar_url}
+                            alt=""
+                            className="h-10 w-10 shrink-0 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft t-label text-brand"
+                          >
+                            {review.reviewer.name.trim().slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="t-label text-ink">{review.reviewer.name}</span>
+                            <Stars rating={review.rating} />
+                            <time
+                              dateTime={review.created_at}
+                              className="t-meta text-muted"
+                              title={formatDateTime(review.created_at)}
+                            >
+                              {formatRelative(review.created_at)}
+                            </time>
+                          </div>
+                          {review.comment && (
+                            <p className="mt-2 whitespace-pre-wrap t-body text-ink">
+                              {review.comment}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <Pagination
+                  className="mt-8"
+                  page={page}
+                  totalPages={Math.max(1, Math.ceil(reviews.data.meta.total / 10))}
+                  total={reviews.data.meta.total}
+                  onPageChange={(next) => {
+                    const params = new URLSearchParams(searchParams);
+                    params.set("page", String(next));
+                    setSearchParams(params);
+                  }}
+                />
+              </>
+            )}
+          </div>
+        )}
+
+      </Tabs>
 
       {reportOpen && (
         <ReportDialog

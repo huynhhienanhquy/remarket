@@ -14,6 +14,7 @@ import type { NotificationResponse } from "expo-notifications";
 import { nativeNotifications } from "./native-notifications";
 import { useRouter } from "expo-router";
 import { ApiError } from "@remarket/api-client";
+import type { AssistantDrafts } from "@remarket/api-client/assistant";
 import { session, SOCKET_URL } from "./runtime";
 import { registerPush } from "./push";
 import { notificationRoute } from "./linking";
@@ -46,12 +47,20 @@ export const useSession = () =>
 const SocketContext = createContext<Socket | null>(null);
 export const useRealtimeSocket = () => useContext(SocketContext);
 
+const AssistantDraftsContext = createContext<AssistantDrafts | null>(null);
+export function useAssistantDrafts() {
+  const drafts = useContext(AssistantDraftsContext);
+  if (!drafts) throw new Error("useAssistantDrafts must be used inside Providers");
+  return drafts;
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const state = useSession();
   const viewerId = state.user?.id;
   const viewerStatus = state.user?.status;
   const router = useRouter();
   const [realtimeSocket, setRealtimeSocket] = useState<Socket | null>(null);
+  const [assistantDrafts, setAssistantDrafts] = useState<AssistantDrafts>(() => new Map());
   useEffect(() => {
     let identity = session.getSnapshot().user?.id;
     let generation = session.getGeneration();
@@ -59,6 +68,7 @@ export function Providers({ children }: { children: ReactNode }) {
       const next = session.getSnapshot().user?.id;
       if (next !== identity || generation !== session.getGeneration()) {
         queryClient.clear();
+        setAssistantDrafts(new Map());
         identity = next;
         generation = session.getGeneration();
       }
@@ -187,7 +197,9 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [router]);
   return (
     <QueryClientProvider client={queryClient}>
-      <SocketContext.Provider value={realtimeSocket}>{children}</SocketContext.Provider>
+      <AssistantDraftsContext.Provider value={assistantDrafts}>
+        <SocketContext.Provider value={realtimeSocket}>{children}</SocketContext.Provider>
+      </AssistantDraftsContext.Provider>
     </QueryClientProvider>
   );
 }

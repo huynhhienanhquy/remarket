@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { Button } from "../Button/Button";
+import { IconButton } from "../Button/IconButton";
 import { FormField } from "../FormField/FormField";
 import { Textarea } from "../Input/Input";
 import { XIcon } from "../Icon/Icon";
@@ -11,20 +12,46 @@ const FOCUSABLE_SELECTOR = [
   "textarea:not([disabled])",
   "input:not([disabled])",
   "select:not([disabled])",
+  "summary",
+  '[contenteditable="true"]',
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
 interface ModalEntry {
   panel: HTMLElement | null;
+  layer: HTMLElement | null;
   opener: HTMLElement | null;
 }
 const modalStack: ModalEntry[] = [];
+const mutedSiblings = new Set<HTMLElement>();
 let unlockedOverflow = "";
+
+/** The top layer owns interaction, even when an overlay is nested in a page. */
+function updateModalInertness() {
+  const outsideTop = new Set<HTMLElement>();
+  for (let node = modalStack.at(-1)?.layer; node && node !== document.body; node = node.parentElement) {
+    for (const sibling of node.parentElement?.children ?? []) {
+      if (sibling !== node && sibling instanceof HTMLElement) outsideTop.add(sibling);
+    }
+  }
+  for (const sibling of mutedSiblings) {
+    if (outsideTop.has(sibling)) continue;
+    sibling.removeAttribute("inert");
+    mutedSiblings.delete(sibling);
+  }
+  for (const sibling of outsideTop) {
+    if (sibling.hasAttribute("inert")) continue;
+    sibling.setAttribute("inert", "");
+    mutedSiblings.add(sibling);
+  }
+}
 
 function getFocusable(container: HTMLElement | null): HTMLElement[] {
   if (!container) return [];
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => element.getClientRects().length > 0,
+    (element) => element.tabIndex >= 0 && !element.matches(":disabled") &&
+      !element.closest("[inert], [hidden]") && element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility !== "hidden",
   );
 }
 
@@ -62,7 +89,12 @@ export function useDialogBehavior({
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (modalStack.length === 0) unlockedOverflow = body.style.overflow;
-    const entry: ModalEntry = { panel: panelRef.current, opener: previouslyFocused };
+    const panel = panelRef.current;
+    const entry: ModalEntry = {
+      panel,
+      layer: panel?.closest<HTMLElement>("[data-rm-modal-layer]") ?? panel,
+      opener: previouslyFocused,
+    };
     modalStack.push(entry);
     body.style.overflow = "hidden";
 
@@ -71,13 +103,14 @@ export function useDialogBehavior({
         initialFocusRef?.current ?? getFocusable(panelRef.current)[0] ?? panelRef.current;
       target?.focus();
     };
+    updateModalInertness();
     focusInitial();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (modalStack.at(-1) !== entry || event.defaultPrevented) return;
-      if (event.key === "Escape" && dismissibleRef.current) {
+      if (event.key === "Escape") {
         event.preventDefault();
-        onCloseRef.current();
+        if (dismissibleRef.current) onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -94,7 +127,7 @@ export function useDialogBehavior({
       if (!first || !last) return;
       const active = document.activeElement;
       if (event.shiftKey) {
-        if (active === first || !panel.contains(active)) {
+        if (active === first || active === panel || !panel.contains(active)) {
           event.preventDefault();
           last.focus();
         }
@@ -115,6 +148,7 @@ export function useDialogBehavior({
         if (entry.panel?.contains(modal.opener)) modal.opener = entry.opener;
       }
       modalStack.splice(index, 1);
+      updateModalInertness();
       if (modalStack.length === 0) body.style.overflow = unlockedOverflow;
       if (wasTop) {
         const top = modalStack.at(-1);
@@ -161,6 +195,7 @@ export function Dialog({
 
   return (
     <div
+      data-rm-modal-layer
       className="fixed inset-0 z-overlay !m-0 flex items-center justify-center overflow-y-auto bg-ink/40 p-4 animate-fade-in"
       onClick={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
@@ -183,14 +218,13 @@ export function Dialog({
             {title}
           </h2>
           {dismissible && (
-            <button
-              type="button"
+            <IconButton
               onClick={onClose}
               aria-label="Đóng hộp thoại"
-              className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+              className="-mr-2 -mt-1 text-muted hover:bg-surface-subtle hover:text-ink"
             >
               <XIcon />
-            </button>
+            </IconButton>
           )}
         </div>
         <div className="px-4 pb-4 pt-3 sm:px-6 sm:pb-6">{children}</div>

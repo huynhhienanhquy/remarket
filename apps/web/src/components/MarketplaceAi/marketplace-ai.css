@@ -1,24 +1,34 @@
-.rm-ai-launcher, .rm-ai-empty {
+.rm-ai-launcher, .rm-ai-panel {
   position: fixed;
   right: 0.75rem;
-  z-index: 35;
+  z-index: var(--rm-z-assistant);
 }
 
-.rm-ai-launcher { bottom: calc(4rem + env(safe-area-inset-bottom)); }
-.rm-ai-empty { bottom: calc(7.5rem + env(safe-area-inset-bottom)); width: min(23rem, calc(100vw - 1.5rem)); }
-.rm-marketplace-ai [data-slot="chat-toggle-button"] { display: none; }
-.rm-marketplace-ai [data-copilotkit]:has(> [data-copilot-popup]) {
-  z-index: 45;
+.rm-ai-launcher {
+  bottom: calc(var(--rm-mobile-nav) + env(safe-area-inset-bottom));
 }
 
-@media (min-width: 768px) {
-  .rm-marketplace-ai [data-copilotkit]:has(> [data-copilot-popup]) {
-    bottom: calc(7.5rem + env(safe-area-inset-bottom));
-    right: 0.75rem;
-  }
+.rm-ai-panel {
+  --rm-assistant-bottom: calc(var(--rm-mobile-nav) + 3.5rem + env(safe-area-inset-bottom));
+  bottom: var(--rm-assistant-bottom);
+  width: min(23rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - var(--rm-assistant-bottom) - 0.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-@media (min-width: 1024px) {
-  .rm-ai-launcher { bottom: 1rem; right: 1rem; }
-  .rm-ai-empty, .rm-marketplace-ai [data-copilotkit]:has(> [data-copilot-popup]) { bottom: 4.5rem; right: 1rem; }
+.rm-ai-panel[hidden] { display: none; }
+
+.rm-assistant-history { scrollbar-width: thin; }
+.rm-assistant-history::-webkit-scrollbar { display: block; width: 0.5rem; }
+
+.rm-ai-panel-thread {
+  width: min(460px, calc(100% - 1.5rem));
+  height: 650px;
+}
+
+@screen lg {
+  .rm-ai-launcher, .rm-ai-panel { right: 1rem; }
+  .rm-ai-launcher { bottom: 1rem; }
+  .rm-ai-panel { --rm-assistant-bottom: 4.5rem; }
 }

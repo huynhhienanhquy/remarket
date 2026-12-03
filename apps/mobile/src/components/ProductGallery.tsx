@@ -7,7 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { HoverPressable as Pressable } from "./HoverPressable";
+import { HoverPressable as Pressable, useReducedMotion } from "./HoverPressable";
 import type { ProductImage } from "@remarket/shared";
 import { MarketplaceImage } from "./MarketplaceImage";
 import { colors, IconButton, styles } from "./ui";
@@ -24,6 +24,7 @@ export function ProductGallery({
   const [full, setFull] = useState(false);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const image = images[selected] ?? images[0];
   return (
     <View style={{ gap: 8 }}>
@@ -108,10 +109,11 @@ export function ProductGallery({
       </ScrollView>
       <Modal
         visible={full}
-        animationType="fade"
+        animationType={reducedMotion ? "none" : "fade"}
         onRequestClose={() => setFull(false)}
       >
         <View
+          accessibilityViewIsModal
           style={{
             flex: 1,
             backgroundColor: colors.text,

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { conditionLabel, formatVnd, type CartGroup } from "@remarket/shared";
 import { ApiImage } from "../../../components/common/ApiImage/ApiImage";
 import { Button } from "../../../components/common/Button/Button";
+import { Checkbox } from "../../../components/common/Choice/Choice";
 import { Icon } from "../../../components/common/Icon/Icon";
 import { MarketplaceImage } from "../../../components/common/MarketplaceImage/MarketplaceImage";
 import { StatusBadge } from "../../../components/common/StatusBadge/StatusBadge";
@@ -80,17 +81,14 @@ export function CartSellerCard({
               <Button variant="ghost" className="!px-2 !text-danger enabled:hover:!bg-danger-bg" disabled={!canRemove} onClick={() => onRemove(item.product_id)} aria-label={`Xóa ${item.title} khỏi giỏ hàng`}>
                 <span className="flex items-center gap-1.5"><Icon name="trash" size={16} />Xóa</span>
               </Button>
-              <label className="flex min-h-touch cursor-pointer items-center gap-2 px-1 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  aria-label={`Chọn ${item.title}`}
-                  className="h-[18px] w-[18px] shrink-0 accent-brand"
-                  checked={selectedIds.includes(item.product_id)}
-                  disabled={unavailable || selectionDisabled}
-                  onChange={(event) => onSelectionChange(item.product_id, event.currentTarget.checked)}
-                />
-                Chọn
-              </label>
+              <Checkbox
+                className="gap-2 px-1 text-sm text-ink"
+                label="Chọn"
+                aria-label={`Chọn ${item.title}`}
+                checked={selectedIds.includes(item.product_id)}
+                disabled={unavailable || selectionDisabled}
+                onChange={(event) => onSelectionChange(item.product_id, event.currentTarget.checked)}
+              />
               <Button variant="secondary" className="!border-line !px-3" disabled={!canChat || unavailable} loading={openingChatFor === item.product_id} onClick={() => onChat(item.product_id)} aria-label={`Nhắn tin về ${item.title}`}>
                 <span className="flex items-center gap-1.5"><Icon name="chat" size={16} />Nhắn tin</span>
               </Button>

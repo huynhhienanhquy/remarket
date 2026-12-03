@@ -6,7 +6,7 @@ import { Button } from "../../components/common/Button/Button";
 import { EmptyState } from "../../components/common/EmptyState/EmptyState";
 import { FormField } from "../../components/common/FormField/FormField";
 import { InlineAlert } from "../../components/common/InlineAlert/InlineAlert";
-import { Input } from "../../components/common/Input/Input";
+import { Input, Select } from "../../components/common/Input/Input";
 import { Radio } from "../../components/common/Choice/Choice";
 import { checkoutBackLink } from "../../utils/checkoutNavigation";
 
@@ -127,8 +127,9 @@ export function CheckoutPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Phương thức giao nhận" htmlFor="delivery-method" required>
-                    <div className="flex gap-4">
+                  <fieldset className="min-w-0">
+                    <legend className="t-label text-ink">Phương thức giao nhận <span className="text-danger" aria-hidden="true">*</span></legend>
+                    <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                       <Radio
                         name={`delivery-${sellerId}`}
                         disabled={!methodsFor(sellerId).includes("COD") || checkout.isPending}
@@ -144,16 +145,16 @@ export function CheckoutPage() {
                         label="Gặp trực tiếp"
                       />
                     </div>
-                  </FormField>
+                  </fieldset>
 
                   <FormField label="Khu vực" htmlFor={`province-${sellerId}`}>
-                    <select
+                    <Select
                       id={`province-${sellerId}`}
                       value={delivery.province_code}
                       disabled={provinces.isPending}
                       aria-busy={provinces.isPending}
                       onChange={(e) => updateDelivery(sellerId, { province_code: e.target.value })}
-                      className="h-11 w-full rounded-control border border-input-line bg-surface px-3 t-body text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
+                      className="t-body"
                     >
                       {provinces.isPending
                         ? <option value={delivery.province_code}>Đang tải khu vực…</option>
@@ -163,7 +164,7 @@ export function CheckoutPage() {
                           {p.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </FormField>
 
                   <FormField label="Tên người nhận" htmlFor={`recipient-${sellerId}`} required error={!delivery.recipient_name.trim() ? "Tên không được để trống" : undefined}>

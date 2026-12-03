@@ -17,6 +17,26 @@
     "info": "#245EA8",
     "infoBg": "#ECF3FF"
   },
+  "typography": {
+    "hero": { "size": 28, "line": 36, "weight": 700, "tracking": -0.01, "desktopSize": 40, "desktopLine": 48 },
+    "h1": { "size": 24, "line": 32, "weight": 700, "tracking": -0.015, "desktopSize": 30, "desktopLine": 40 },
+    "h2": { "size": 20, "line": 28, "weight": 600, "tracking": -0.01, "desktopSize": 24, "desktopLine": 32 },
+    "h3": { "size": 18, "line": 28, "weight": 600 },
+    "body": { "size": 16, "line": 24, "weight": 400 },
+    "label": { "size": 14, "line": 20, "weight": 500 },
+    "meta": { "size": 12, "line": 18, "weight": 400 },
+    "priceCard": { "size": 16, "line": 24, "weight": 700, "desktopSize": 18, "desktopLine": 26 },
+    "priceDetail": { "size": 28, "line": 36, "weight": 700, "desktopSize": 32, "desktopLine": 40 }
+  },
+  "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "2xl": 32, "3xl": 48 },
   "radius": { "control": 8, "card": 12, "modal": 16 },
+  "shadow": {
+    "pop": { "offset": 4, "blur": 16, "opacity": 0.08 },
+    "cardHover": { "offset": 4, "blur": 12, "opacity": 0.08 },
+    "subtle": { "offset": 2, "blur": 8, "opacity": 0.04 }
+  },
+  "breakpoint": { "sm": 640, "md": 768, "lg": 1024, "xl": 1280, "2xl": 1536 },
+  "layer": { "section": 10, "header": 20, "actionBar": 30, "assistant": 35, "overlay": 40, "dialog": 50, "toast": 60 },
+  "motion": { "transition": 150, "control": 160, "card": 200, "entrance": 150, "hoverExit": 165, "ease": "cubic-bezier(0.2, 0.65, 0.3, 1)" },
   "layout": { "maxWidth": 1280, "header": 56, "tabBar": 64, "touchTarget": 44 }
 }

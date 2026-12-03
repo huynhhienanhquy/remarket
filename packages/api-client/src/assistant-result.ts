@@ -35,7 +35,7 @@ const toolResult = z.discriminatedUnion("kind", [
       href: z.enum(["/support/new", "/products", "/account/products", "/orders", "/verify-email"]),
     })).max(3),
   }),
-  z.object({ kind: z.literal("clarify"), message: z.string().max(500) }),
+  z.object({ kind: z.literal("clarify"), message: z.string().max(500), tool: z.literal("get_account_stats").optional() }),
   z.object({
     kind: z.literal("account_stats"),
     period_label: z.string().max(100),

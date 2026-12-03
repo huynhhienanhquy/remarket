@@ -177,6 +177,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)(
       vi.stubGlobal("fetch", mockedFetch);
       try {
         await deliverMobilePush();
+        // The row defaults to PostgreSQL's clock while the worker checks Node's
+        // clock. Make a newly queued, unclaimed delivery due in either clock.
+        const queued = await prisma.pushDelivery.updateMany({
+          where: { notificationId: notification.id, registrationId: device.id, status: "PENDING", attempts: 0 },
+          data: { nextAttemptAt: new Date(0) },
+        });
+        if (queued.count > 0) await deliverMobilePush();
         const delivery = await prisma.pushDelivery.findUniqueOrThrow({
           where: {
             notificationId_registrationId: {

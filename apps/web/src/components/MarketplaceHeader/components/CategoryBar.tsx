@@ -1,50 +1,45 @@
-import { useDismiss } from "@/hooks/useDismiss";
-import { useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { CategoryNode } from "@remarket/shared";
 import { ChevronRightIcon, MenuIcon } from "../../common/Icon/Icon";
+import { useMenu } from "../../common/Menu/useMenu";
 
 /* ------------------------------------------------------------------ */
 /* Category navigation                                                 */
 /* ------------------------------------------------------------------ */
 export function CategoryBar({ categories }: { categories: CategoryNode[] }) {
-  const [open, setOpen] = useState(false);
+  const menu = useMenu();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const currentCategory = params.get("category_id");
-  const containerRef = useRef<HTMLDivElement>(null);
   const roots = categories.filter((entry) => entry.status === "ACTIVE");
 
-  useDismiss(open, containerRef, () => setOpen(false));
-
   function go(categoryId?: string) {
-    setOpen(false);
+    menu.close();
     navigate(categoryId ? `/products?category_id=${categoryId}` : "/products");
   }
 
   return (
     <nav aria-label="Danh mục sản phẩm" className="hidden border-b border-line bg-surface lg:block">
       <div className="rm-container flex h-11 items-center gap-1">
-        <div ref={containerRef} className="relative">
+        <div ref={menu.containerRef} className="relative">
           <button
             type="button"
-            aria-haspopup="menu"
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            {...menu.buttonProps}
             className="flex h-11 items-center gap-2 whitespace-nowrap rounded-control px-3 text-sm font-semibold text-brand transition-colors hover:bg-brand-soft"
           >
             <MenuIcon size={17} />
             Tất cả danh mục
             <ChevronRightIcon className="rotate-90 text-muted" />
           </button>
-          {open && (
+          {menu.open && (
             <div
-              role="menu"
+              {...menu.menuProps}
               className="absolute left-0 top-full z-header max-h-[70vh] w-72 overflow-y-auto rounded-card border border-line bg-surface p-1.5 shadow-pop"
             >
               <button
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 onClick={() => go()}
                 className="block w-full rounded-control px-3 py-2.5 text-left t-body font-semibold text-ink hover:bg-surface-subtle"
               >
@@ -56,6 +51,7 @@ export function CategoryBar({ categories }: { categories: CategoryNode[] }) {
                   <button
                     type="button"
                     role="menuitem"
+                    tabIndex={-1}
                     onClick={() => go(root.id)}
                     className="block w-full rounded-control px-3 py-2.5 text-left t-body text-ink hover:bg-surface-subtle"
                   >
@@ -68,6 +64,7 @@ export function CategoryBar({ categories }: { categories: CategoryNode[] }) {
                         key={child.id}
                         type="button"
                         role="menuitem"
+                        tabIndex={-1}
                         onClick={() => go(child.id)}
                         className="block w-full rounded-control py-2 pl-7 pr-3 text-left t-body text-muted hover:bg-surface-subtle hover:text-ink"
                       >

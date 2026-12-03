@@ -98,7 +98,7 @@ describe("admin views each user's products", () => {
     await user.click(within(region).getByRole("button", { name: "Sau" }));
     await within(region).findByText("Sản phẩm An PENDING");
     for (const [label, status] of [["Đang bán", "ACTIVE"], ["Đã bán", "SOLD"], ["Chờ duyệt", "PENDING"]]) {
-      await user.click(within(region).getByRole("tab", { name: label }));
+      await user.click(within(region).getByRole("button", { name: label }));
       await within(region).findByText(`Sản phẩm An ${status}`);
       expect(within(region).getAllByRole("link")).toHaveLength(1);
       const last = context.requests("GET", "/admin/products").at(-1)!;
@@ -111,7 +111,7 @@ describe("admin views each user's products", () => {
     await user.click(screen.getByText(bob.full_name));
     region = await screen.findByRole("region", { name: "Sản phẩm của người dùng" });
     expect(await within(region).findByText(bobProduct.title)).toBeInTheDocument();
-    expect(within(region).getByRole("tab", { name: "Tất cả" })).toHaveAttribute("aria-selected", "true");
+    expect(within(region).getByRole("button", { name: "Tất cả" })).toHaveAttribute("aria-pressed", "true");
     expect(within(region).queryByText(/Sản phẩm An/)).not.toBeInTheDocument();
     const last = context.requests("GET", "/admin/products").at(-1)!;
     expect(last.url.searchParams.get("seller_id")).toBe(bob.id);
@@ -129,7 +129,7 @@ describe("admin views each user's products", () => {
     context.reply("GET", "/admin/products", { items: [], meta: { page: 1, page_size: 20, total: 0, total_pages: 1 } });
     await user.click(within(region).getByRole("button", { name: "Tải lại" }));
     expect(await within(region).findByText("Người dùng chưa có sản phẩm")).toBeInTheDocument();
-    await user.click(within(region).getByRole("tab", { name: "Đã bán" }));
+    await user.click(within(region).getByRole("button", { name: "Đã bán" }));
     expect(await within(region).findByText("Không có sản phẩm ở trạng thái này")).toBeInTheDocument();
   });
 });

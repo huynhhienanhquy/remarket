@@ -5,14 +5,19 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./assistant": "./src/assistant.ts" },
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run"
   },
-  "dependencies": { "@remarket/shared": "workspace:*" },
+  "dependencies": {
+    "@ag-ui/client": "1.0.2",
+    "@remarket/shared": "workspace:*",
+    "rxjs": "7.8.1",
+    "zod": "3.25.76"
+  },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",

@@ -31,6 +31,8 @@ describe("stacked modal interaction", () => {
     await user.click(screen.getByText("Open drawer"));
     await user.click(screen.getByText("Confirm action"));
     const panel = screen.getByRole("dialog", { name: "Confirm" });
+    expect(screen.getByText("Open drawer")).toHaveAttribute("inert");
+    expect(screen.getByRole("dialog", { name: "Drawer" }).closest("[inert]")).not.toBeNull();
     within(panel).getByText("First").focus();
     await user.tab();
     expect(within(panel).getByText("Last")).toHaveFocus();
@@ -43,6 +45,7 @@ describe("stacked modal interaction", () => {
     expect(document.body.style.overflow).toBe("hidden");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByText("Open drawer")).toHaveFocus();
+    expect(screen.getByText("Open drawer")).not.toHaveAttribute("inert");
     expect(document.body.style.overflow).toBe("auto");
     document.body.style.overflow = "";
   });

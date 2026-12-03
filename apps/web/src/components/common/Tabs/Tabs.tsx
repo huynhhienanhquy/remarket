@@ -1,32 +1,42 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-interface TabItem {
-  value: string;
+interface TabItem<Value extends string> {
+  value: Value;
   label: ReactNode;
 }
 
-export interface TabsProps {
-  tabs: TabItem[];
-  value: string;
-  onChange: (value: string) => void;
+interface TabStripProps<Value extends string> {
+  tabs: readonly TabItem<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
   ariaLabel?: string;
   className?: string;
 }
 
-export function Tabs({
+type TabsProps<Value extends string> = TabStripProps<Value> & (
+  | { mode?: "panels"; children: ReactNode }
+  | { mode: "filters"; children?: never }
+);
+
+export function Tabs<Value extends string>({
   tabs,
   value,
   onChange,
   ariaLabel = "Điều hướng tab",
   className,
-}: TabsProps) {
+  mode = "panels",
+  children,
+}: TabsProps<Value>) {
+  const id = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const hasActive = tabs.some((tab) => tab.value === value);
+  const activeIndex = Math.max(0, tabs.findIndex((tab) => tab.value === value));
+  const controlsPanels = mode === "panels";
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const currentIndex = tabs.findIndex((tab) => tab.value === value);
-    const from = currentIndex === -1 ? 0 : currentIndex;
+    if (tabs.length === 0) return;
+    const focused = refs.current.findIndex((node) => node === event.target);
+    const from = focused >= 0 ? focused : activeIndex;
     let next: number | null = null;
     if (event.key === "ArrowRight") next = (from + 1) % tabs.length;
     else if (event.key === "ArrowLeft") next = (from - 1 + tabs.length) % tabs.length;
@@ -41,39 +51,50 @@ export function Tabs({
   }
 
   return (
-    <div
-      role="tablist"
-      aria-label={ariaLabel}
-      onKeyDown={handleKeyDown}
-      className={[
-        "flex gap-1 overflow-x-auto border-b border-line",
-        className ?? "",
-      ].join(" ")}
-    >
-      {tabs.map((tab, index) => {
-        const active = tab.value === value;
-        return (
-          <button
-            key={tab.value}
-            ref={(node) => {
-              refs.current[index] = node;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            tabIndex={active || (!hasActive && index === 0) ? 0 : -1}
-            onClick={() => onChange(tab.value)}
-            className={[
-              "-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-sm transition-colors",
-              active
-                ? "border-brand font-semibold text-brand"
-                : "border-transparent font-medium text-muted hover:text-ink",
-            ].join(" ")}
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div
+        role={controlsPanels ? "tablist" : "toolbar"}
+        aria-label={ariaLabel}
+        onKeyDown={handleKeyDown}
+        className={[
+          "flex gap-1 overflow-x-auto border-b border-line",
+          controlsPanels ? "" : "rm-tab-filters",
+          className ?? "",
+        ].join(" ")}
+      >
+        {tabs.map((tab, index) => {
+          const active = index === activeIndex;
+          return (
+            <button
+              key={tab.value}
+              ref={(node) => {
+                refs.current[index] = node;
+              }}
+              type="button"
+              id={controlsPanels ? `${id}-tab-${index}` : undefined}
+              role={controlsPanels ? "tab" : undefined}
+              aria-selected={controlsPanels ? active : undefined}
+              aria-pressed={controlsPanels ? undefined : active}
+              aria-controls={controlsPanels ? `${id}-panel-${index}` : undefined}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(tab.value)}
+              className={[
+                "-mb-px min-h-touch shrink-0 whitespace-nowrap border-b-2 px-4 py-3 text-sm transition-colors focus-visible:-outline-offset-2",
+                active
+                  ? "border-brand font-semibold text-brand"
+                  : "border-transparent font-medium text-muted hover:text-ink",
+              ].join(" ")}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      {controlsPanels && tabs.map((tab, index) => (
+        <div key={tab.value} id={`${id}-panel-${index}`} role="tabpanel" aria-labelledby={`${id}-tab-${index}`} hidden={index !== activeIndex} tabIndex={index === activeIndex ? 0 : undefined}>
+          {index === activeIndex ? children : null}
+        </div>
+      ))}
+    </>
   );
 }

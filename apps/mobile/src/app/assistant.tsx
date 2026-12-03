@@ -11,7 +11,7 @@ import { AssistantFallbackLinks } from "../features/assistant-results";
 import { AssistantThread } from "../features/assistant-thread";
 import { useAssistantAvailability } from "../services/assistant";
 import { api, session } from "../services/runtime";
-import { useSession } from "../services/session-context";
+import { useAssistantDrafts, useSession } from "../services/session-context";
 
 export default function Assistant() {
   const { user, loading } = useSession();
@@ -51,6 +51,7 @@ export default function Assistant() {
 
 function AssistantSessions({ generation }: { generation: number }) {
   const client = useQueryClient();
+  const drafts = useAssistantDrafts();
   const [selected, setSelected] = useState<string>();
   const [deleteId, setDeleteId] = useState<string>();
   const queryKey = ["ai", "threads", generation];
@@ -72,6 +73,7 @@ function AssistantSessions({ generation }: { generation: number }) {
       if (session.getGeneration() !== generation) return;
       await client.cancelQueries({ queryKey });
       if (session.getGeneration() !== generation) return;
+      drafts.delete(id);
       client.setQueryData<AiThreadSummary[]>(queryKey, (items) => items?.filter((item) => item.id !== id));
       setSelected(undefined);
     },
@@ -134,6 +136,7 @@ function AssistantSessions({ generation }: { generation: number }) {
         key={threadId}
         threadId={threadId}
         generation={generation}
+        drafts={drafts}
         onCompleted={() => { setSelected(threadId); void client.invalidateQueries({ queryKey }); }}
       />
       <Sheet visible={!!deleteId} title="Xóa cuộc trò chuyện?" onClose={() => setDeleteId(undefined)}>

@@ -1,11 +1,5 @@
-import type { CopilotKitMessageFilter } from "@copilotkit/react-core/v2";
 import { getSessionUser } from "../stores/sessionStore";
 import { http } from "./http";
-
-export const lastUserMessage: CopilotKitMessageFilter = (messages) => {
-  const message = messages.at(-1);
-  return message?.role === "user" ? [message] : [];
-};
 
 function expiresSoon(token: string | null) {
   if (!token) return true;
@@ -18,7 +12,7 @@ function expiresSoon(token: string | null) {
   }
 }
 
-export async function copilotHeaders(userId: string): Promise<Record<string, string>> {
+export async function assistantHeaders(userId: string): Promise<Record<string, string>> {
   if (getSessionUser()?.id !== userId) throw new Error("Phiên đăng nhập đã thay đổi.");
   if (expiresSoon(http.getAccessToken())) await http.restoreSession("refresh");
   const token = http.getAccessToken();

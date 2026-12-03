@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { SessionUser } from "@remarket/shared";
+import type { AssistantDrafts } from "@remarket/api-client/assistant";
 import { api } from "../services/api";
 import type { RegisterInput } from "../types/api";
 import { Button } from "../components/common/Button/Button";
@@ -27,6 +28,7 @@ interface SessionContextValue {
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
+const AssistantDraftsContext = createContext<AssistantDrafts | null>(null);
 
 /**
  * Initial session check runs exactly once so the app can render the skeleton
@@ -36,6 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [viewer, setViewer] = useState<SessionUser | null>(null);
   const viewerRef = useRef<SessionUser | null>(null);
+  const [assistantDrafts, setAssistantDrafts] = useState<AssistantDrafts>(() => new Map());
   const [status, setStatus] = useState<SessionStatus>("loading");
   const [bootstrapError, setBootstrapError] = useState<unknown>(null);
   const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
@@ -45,6 +48,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!sameSessionContext(viewerRef.current, user)) {
       // Cancel/remove old requests before guards render the new permission set.
       queryClient.clear();
+      setAssistantDrafts(new Map());
     }
     viewerRef.current = user;
     setViewer(user);
@@ -173,7 +177,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         </div>
       ) : <>
         {validationPending && <PageSkeleton />}
-        <div hidden={validationPending} className={validationPending ? "hidden" : "contents"} aria-hidden={validationPending || undefined}>{children}</div>
+        <div hidden={validationPending} className={validationPending ? "hidden" : "contents"} aria-hidden={validationPending || undefined}>
+          <AssistantDraftsContext.Provider value={assistantDrafts}>{children}</AssistantDraftsContext.Provider>
+        </div>
       </>}
     </SessionContext.Provider>
   );
@@ -183,4 +189,10 @@ export function useSession(): SessionContextValue {
   const context = useContext(SessionContext);
   if (!context) throw new Error("useSession must be used inside <SessionProvider>");
   return context;
+}
+
+export function useAssistantDrafts() {
+  const drafts = useContext(AssistantDraftsContext);
+  if (!drafts) throw new Error("useAssistantDrafts must be used inside SessionProvider");
+  return drafts;
 }

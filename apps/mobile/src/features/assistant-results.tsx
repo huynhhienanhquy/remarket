@@ -11,7 +11,7 @@ import type { AccountStatsTopic, AiToolResult } from "@remarket/shared";
 import { ProductGrid } from "../components/ProductCards";
 import { colors, Feedback, styles } from "../components/ui";
 import { api } from "../services/runtime";
-import { parseAssistantResult } from "../services/assistant-results";
+import { parseAssistantResult } from "@remarket/api-client/assistant";
 
 const faqLinks = {
   "/support/new": "/support/new",

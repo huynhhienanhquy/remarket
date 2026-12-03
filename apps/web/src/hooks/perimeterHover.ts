@@ -2,10 +2,10 @@ import { roundedPerimeter } from "./perimeterGeometry";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const UNAVAILABLE = ':disabled, [aria-disabled="true"], [aria-busy="true"], [inert]';
-const OVERLAY = '[aria-modal="true"], [role="menu"], [data-copilot-popup]';
+export const OVERLAY = '[role="dialog"]:not([hidden]), [role="menu"]';
 const PANELS = ".rm-card-panel, .rm-account-card:not(.rm-card-face), .admin-panel:not(.dashboard-kpi), .rm-account-heading";
 const ACTIONS = ".rm-card-action, .rm-table-action";
-const NAV = 'nav a[href], nav button, [role="tab"], [role="menuitem"], .rm-nav-link, .category-tree-item';
+const NAV = 'nav a[href], nav button, [role="tab"], .rm-tab-filters > button, [role="menuitem"], .rm-nav-link, .category-tree-item';
 export const ICON_HITS = '.rm-icon-heart, .admin-header-tool, button[aria-label]:has(> svg), .rm-control[aria-label]:has(> svg)';
 const CARDS = `${ACTIONS}, .rm-card-link, .rm-card-feature, .rm-card-tile, .rm-card-nav, .rm-card-managed, .rm-dashboard-card, .admin-metric, ${PANELS}`;
 const CONTROLS = 'button, summary, [role="button"], .rm-button, .rm-button-primary, .rm-button-secondary, .rm-control, .admin-utility, .admin-header-tool';

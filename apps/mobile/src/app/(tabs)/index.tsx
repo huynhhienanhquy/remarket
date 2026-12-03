@@ -8,6 +8,7 @@ import { useRouter } from "expo-router";
 import { api } from "../../services/runtime";
 import { useSession } from "../../services/session-context";
 import {
+  breakpoint,
   Button,
   colors,
   EmptyState,
@@ -54,7 +55,7 @@ const steps: Array<{ title: string; body: string; icon: ComponentProps<typeof Io
 export default function Home() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const wide = width >= 1024;
+  const wide = width >= breakpoint.lg;
   const categoryWidth = wide ? "15%" : "30%";
   const categoryColumns = wide ? 6 : 3;
   const { user } = useSession();

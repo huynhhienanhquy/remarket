@@ -23,8 +23,9 @@
 
   body {
     @apply bg-page text-ink font-sans antialiased;
-    font-size: 16px;
-    line-height: 24px;
+    /* Base UI stays at the body scale even when headings grow on desktop. */
+    font-size: var(--rm-type-body-size);
+    line-height: var(--rm-type-body-line);
   }
 
   /* Inputs/buttons keep a 44px minimum target (ui-spec 2.2). */
@@ -42,21 +43,7 @@
 @layer components {
   /* Public container: max 1280px, padding 16/24/32 by breakpoint. */
   .rm-container {
-    @apply mx-auto w-full max-w-marketplace px-4 lg:px-8;
-  }
-
-  @media (min-width: 640px) {
-    .rm-container {
-      padding-left: 24px;
-      padding-right: 24px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .rm-container {
-      padding-left: 32px;
-      padding-right: 32px;
-    }
+    @apply mx-auto w-full max-w-marketplace px-4 sm:px-6 lg:px-8;
   }
 
   /* Vertical rhythm between sections: 32px mobile / 48px desktop. */
@@ -71,6 +58,28 @@
   /* Fixed bottom bars must clear the iOS home indicator. */
   .rm-safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .rm-switch-control {
+    @apply h-[25px] w-touch shrink-0 cursor-pointer appearance-none rounded-full border border-input-line bg-surface-subtle transition-colors disabled:cursor-not-allowed;
+  }
+
+  .rm-switch-control::after {
+    @apply m-0.5 block h-[19px] w-[19px] rounded-full bg-surface shadow-subtle transition-transform;
+    content: "";
+  }
+
+  .rm-switch-control:checked {
+    @apply border-brand bg-brand;
+  }
+
+  .rm-switch-control:checked::after {
+    transform: translateX(19px);
+  }
+
+  @media (forced-colors: active) {
+    .rm-switch .rm-switch-control { appearance: auto; }
+    .rm-switch-control::after { display: none; }
   }
 
   .rm-account-card {

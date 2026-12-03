@@ -12,6 +12,7 @@ export const queryKeys = {
   products: (query: unknown) => ["products", "list", query] as const,
   product: (id: string) => ["products", "detail", id] as const,
   ownProducts: (query: unknown) => ["products", "own", query] as const,
+  profileProducts: (id: string, page: number) => ["products", "seller", id, page] as const,
   favorites: (page: number) => ["favorites", page] as const,
   cart: ["cart"] as const,
   orders: (role: string, status: string, page: number) =>
@@ -27,7 +28,6 @@ export const queryKeys = {
   support: (status: string, page: number) => ["support", "list", status, page] as const,
   ticket: (id: string) => ["support", "detail", id] as const,
   profile: (id: string) => ["profiles", id] as const,
-  profileProducts: (id: string, page: number) => ["profiles", id, "products", page] as const,
   userReviews: (id: string, page: number) => ["profiles", id, "reviews", page] as const,
   myReports: ["reports", "mine"] as const,
   adminDashboard: (from: string, to: string) => ["admin", "dashboard", from, to] as const,

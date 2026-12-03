@@ -27,8 +27,14 @@ import { useNetInfo } from "@react-native-community/netinfo";
 import type { Tone } from "@remarket/shared";
 import { ApiError } from "@remarket/api-client";
 
-const { color, radius } = tokens;
+const { color, typography } = tokens;
+export const { breakpoint, radius, spacing } = tokens;
 export const layout = tokens.layout;
+
+export function contentGutter(width: number) {
+  if (width >= breakpoint.lg) return spacing["2xl"];
+  return width >= breakpoint.sm ? spacing.xl : spacing.lg;
+}
 
 export const colors = {
   bg: color.page,
@@ -51,41 +57,41 @@ export const colors = {
 export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.bg },
   content: {
-    padding: 16,
-    paddingBottom: 32,
-    gap: 16,
+    padding: spacing.lg,
+    paddingBottom: spacing["2xl"],
+    gap: spacing.lg,
     width: "100%",
     maxWidth: layout.maxWidth,
     alignSelf: "center",
   },
   title: {
     letterSpacing: -0.35,
-    fontSize: 24,
-    lineHeight: 32,
+    fontSize: typography.h1.size,
+    lineHeight: typography.h1.line,
     fontWeight: "700",
     color: colors.text,
   },
   heading: {
     letterSpacing: -0.2,
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: typography.h2.size,
+    lineHeight: typography.h2.line,
     fontWeight: "600",
     color: colors.text,
   },
-  text: { fontSize: 16, lineHeight: 24, color: colors.text },
-  muted: { fontSize: 14, lineHeight: 21, color: colors.muted },
+  text: { fontSize: typography.body.size, lineHeight: typography.body.line, color: colors.text },
+  muted: { fontSize: typography.label.size, lineHeight: 21, color: colors.muted },
   label: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: typography.label.size,
+    lineHeight: typography.label.line,
     fontWeight: "500",
     color: colors.text,
   },
-  meta: { fontSize: 12, lineHeight: 18, color: colors.muted },
+  meta: { fontSize: typography.meta.size, lineHeight: typography.meta.line, color: colors.muted },
   card: {
-    padding: 16,
+    padding: spacing.lg,
     backgroundColor: colors.card,
     borderRadius: radius.card,
-    gap: 12,
+    gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -101,15 +107,15 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.inputBorder,
     borderRadius: radius.control,
-    padding: 12,
-    fontSize: 16,
+    padding: spacing.md,
+    fontSize: typography.body.size,
     minHeight: 48,
   },
   button: {
     backgroundColor: colors.green,
     borderRadius: radius.control,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     alignItems: "center",
     justifyContent: "center",
     minHeight: layout.touchTarget,
@@ -117,8 +123,8 @@ export const styles = StyleSheet.create({
   buttonText: {
     color: "white",
     fontWeight: "600",
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: typography.label.size,
+    lineHeight: typography.label.line,
   },
   error: { color: colors.red, lineHeight: 21 },
 });
@@ -144,7 +150,7 @@ export function Screen({
   titleCard?: boolean;
 }) {
   const { width } = useWindowDimensions();
-  const horizontalPadding = width >= 1024 ? 32 : width >= 640 ? 24 : 16;
+  const horizontalPadding = contentGutter(width);
   const connectivity = useNetInfo();
   const bottomNavigation = showBottomNavigation(usePathname());
   const insets = useSafeAreaInsets();
@@ -164,8 +170,8 @@ export function Screen({
           styles.content,
           {
             paddingHorizontal: horizontalPadding,
-            paddingTop: safeTop ? insets.top + 16 : 16,
-            paddingBottom: Math.max(32, insets.bottom + 16),
+            paddingTop: safeTop ? insets.top + spacing.lg : spacing.lg,
+            paddingBottom: Math.max(spacing["2xl"], insets.bottom + spacing.lg),
           },
         ]}
         keyboardShouldPersistTaps="handled"

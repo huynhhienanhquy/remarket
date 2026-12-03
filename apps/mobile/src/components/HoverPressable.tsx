@@ -6,6 +6,10 @@ import { NativePerimeter } from "./NativePerimeter";
 
 const ReduceMotion = createContext(true);
 
+export function useReducedMotion() {
+  return useContext(ReduceMotion);
+}
+
 export function PointerMotionProvider({ children }: { children: ReactNode }) {
   const [reduced, setReduced] = useState(true);
 
@@ -25,7 +29,7 @@ export function PointerMotionProvider({ children }: { children: ReactNode }) {
   return <ReduceMotion.Provider value={reduced}>{children}</ReduceMotion.Provider>;
 }
 
-const { color } = tokens;
+const { color, motion } = tokens;
 const variants = {
   primary: { color: "#c4ffdb30", fromX: -5, fromY: 2, fromScale: .96, duration: 230 },
   secondary: { color: `${color.brand}24`, fromX: 4, fromY: 0, fromScale: .94, duration: 210 },
@@ -51,7 +55,7 @@ export function HoverPressable({
   onPointerLeave,
   ...props
 }: Props) {
-  const reduced = useContext(ReduceMotion);
+  const reduced = useReducedMotion();
   const allowed = !reduced && !hoverDisabled && !props.disabled &&
     !props.accessibilityState?.disabled && !props.accessibilityState?.busy &&
     !props["aria-disabled"] && !props["aria-busy"];
@@ -70,17 +74,17 @@ export function HoverPressable({
       return;
     }
 
-    const motion = Animated.timing(progress, {
+    const animation = Animated.timing(progress, {
       toValue: hovered ? 1 : 0,
-      duration: hovered ? variant.duration : 165,
+      duration: hovered ? variant.duration : motion.hoverExit,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
       isInteraction: false,
     });
-    motion.start(({ finished }) => {
+    animation.start(({ finished }) => {
       if (finished && !hovered) setProgress(undefined);
     });
-    return () => motion.stop();
+    return () => animation.stop();
   }, [allowed, hovered, progress, variant]);
 
   return (

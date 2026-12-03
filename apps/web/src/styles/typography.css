@@ -1,95 +1,67 @@
-/*
- * Typographic scale (ui-spec 2.1). Mobile-first: default value is the mobile
- * size, the 1024px breakpoint switches to the desktop size.
- */
+/* Keep these classes unlayered so heading and price weights stay consistent. */
 .t-hero {
-  font-size: 28px;
-  line-height: 36px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  --rm-text-size: var(--rm-type-hero-size);
+  --rm-text-line: var(--rm-type-hero-line);
+  --rm-text-weight: var(--rm-type-hero-weight);
+  letter-spacing: var(--rm-type-hero-track);
 }
 
 .t-h1 {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  --rm-text-size: var(--rm-type-h1-size);
+  --rm-text-line: var(--rm-type-h1-line);
+  --rm-text-weight: var(--rm-type-h1-weight);
+  letter-spacing: var(--rm-type-h1-track);
 }
 
 .t-h2 {
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  --rm-text-size: var(--rm-type-h2-size);
+  --rm-text-line: var(--rm-type-h2-line);
+  --rm-text-weight: var(--rm-type-h2-weight);
+  letter-spacing: var(--rm-type-h2-track);
 }
 
 .t-h3 {
-  font-size: 18px;
-  line-height: 28px;
-  font-weight: 600;
+  --rm-text-size: var(--rm-type-h3-size);
+  --rm-text-line: var(--rm-type-h3-line);
+  --rm-text-weight: var(--rm-type-h3-weight);
 }
 
 .t-body {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
+  --rm-text-size: var(--rm-type-body-size);
+  --rm-text-line: var(--rm-type-body-line);
+  --rm-text-weight: var(--rm-type-body-weight);
 }
 
 .t-label {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
+  --rm-text-size: var(--rm-type-label-size);
+  --rm-text-line: var(--rm-type-label-line);
+  --rm-text-weight: var(--rm-type-label-weight);
 }
 
 .t-meta {
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 400;
+  --rm-text-size: var(--rm-type-meta-size);
+  --rm-text-line: var(--rm-type-meta-line);
+  --rm-text-weight: var(--rm-type-meta-weight);
 }
 
 .t-price-card {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 700;
+  --rm-text-size: var(--rm-type-price-card-size);
+  --rm-text-line: var(--rm-type-price-card-line);
+  --rm-text-weight: var(--rm-type-price-card-weight);
 }
 
 .t-price-detail {
-  font-size: 28px;
-  line-height: 36px;
-  font-weight: 700;
+  --rm-text-size: var(--rm-type-price-detail-size);
+  --rm-text-line: var(--rm-type-price-detail-line);
+  --rm-text-weight: var(--rm-type-price-detail-weight);
 }
 
-@media (min-width: 1024px) {
-  .t-hero {
-    font-size: 40px;
-    line-height: 48px;
-  }
-
-  .t-h1 {
-    font-size: 30px;
-    line-height: 40px;
-  }
-
-  .t-h2 {
-    font-size: 24px;
-    line-height: 32px;
-  }
-
-  .t-price-card {
-    font-size: 18px;
-    line-height: 26px;
-  }
-
-  .t-price-detail {
-    font-size: 32px;
-    line-height: 40px;
-  }
+:is(.t-hero, .t-h1, .t-h2, .t-h3, .t-body, .t-label, .t-meta, .t-price-card, .t-price-detail) {
+  font-size: var(--rm-text-size);
+  line-height: var(--rm-text-line);
+  font-weight: var(--rm-text-weight);
 }
 
-/*
- * Focus ring (ui-spec: color.focus). Applied through :focus-visible so keyboard
- * users always see it while pointer interaction stays clean.
- */
 :focus-visible {
   @apply outline outline-2 outline-focus;
   outline-offset: 2px;

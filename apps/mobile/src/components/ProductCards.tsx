@@ -9,7 +9,7 @@ import { CONDITION_LABELS, PRODUCT_STATUS_LABELS, formatRelative, formatVnd } fr
 import { api } from "../services/runtime";
 import { queryClient, useSession } from "../services/session-context";
 import { MarketplaceImage } from "./MarketplaceImage";
-import { colors, Feedback, IconButton, layout, styles, useAction } from "./ui";
+import { breakpoint, colors, contentGutter, Feedback, IconButton, layout, spacing, styles, useAction } from "./ui";
 
 const cardStyles = StyleSheet.create({
   frame: { padding: 0, gap: 0, overflow: "hidden", borderRadius: 0 },
@@ -171,10 +171,10 @@ export function ProductCard({ product }: { product: ProductListItem }) {
 function ProductGridLayout({ children, loading }: { children: ReactNode; loading?: boolean }) {
   const { width } = useWindowDimensions();
   const [containerWidth, setContainerWidth] = useState(0);
-  const padding = width >= 1024 ? 32 : width >= 640 ? 24 : 16;
+  const padding = contentGutter(width);
   const available = containerWidth || Math.min(width, layout.maxWidth) - padding * 2;
   const columns = available >= 1216 ? 5 : available >= 960 ? 4 : available >= 592 ? 3 : 2;
-  const gap = width >= 640 ? 20 : 12;
+  const gap = width >= breakpoint.sm ? 20 : spacing.md;
   const cardWidth = Math.floor((available - gap * (columns - 1)) / columns);
   return (
     <View

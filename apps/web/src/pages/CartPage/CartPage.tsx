@@ -3,6 +3,7 @@ import { formatVnd } from "@remarket/shared";
 import { ListLoading, OfflineNotice, QueryFailure } from "../../components/common/PageFeedback/PageFeedback";
 import { AccountEmptyState, AccountPageHeader } from "../../components/AccountPageHeader/AccountPageHeader";
 import { Button } from "../../components/common/Button/Button";
+import { Checkbox } from "../../components/common/Choice/Choice";
 import { InlineAlert } from "../../components/common/InlineAlert/InlineAlert";
 import { CartSellerCard } from "./sections/CartSellerCard";
 
@@ -67,19 +68,14 @@ export function CartPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-5">
-          <label className="rm-account-card flex min-h-touch cursor-pointer items-center gap-2.5 px-4 py-2 text-sm font-semibold text-ink">
-            <input
-              type="checkbox"
-              className="h-[18px] w-[18px] shrink-0 accent-brand"
-              checked={allSelected}
-              disabled={availableCount === 0 || removeItem.isPending}
-              ref={(input) => {
-                if (input) input.indeterminate = selectedIds.length > 0 && !allSelected;
-              }}
-              onChange={(event) => setAllSelected(event.currentTarget.checked)}
-            />
-            Chọn tất cả
-          </label>
+          <Checkbox
+            className="rm-account-card px-4 py-2 text-sm font-semibold text-ink"
+            label="Chọn tất cả"
+            checked={allSelected}
+            disabled={availableCount === 0 || removeItem.isPending}
+            indeterminate={selectedIds.length > 0 && !allSelected}
+            onChange={(event) => setAllSelected(event.currentTarget.checked)}
+          />
           {groups.map((group) => (
             <CartSellerCard
               key={group.seller.id}

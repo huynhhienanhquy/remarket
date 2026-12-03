@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { IconButton } from "../Button/IconButton";
 import { AlertTriangleIcon, CheckIcon, InfoIcon, XIcon } from "../Icon/Icon";
 import type { IconProps } from "../Icon/Icon";
 
@@ -56,14 +57,13 @@ export function InlineAlert({
         {action && <div className="mt-3 flex flex-wrap items-center gap-2">{action}</div>}
       </div>
       {onClose && (
-        <button
-          type="button"
+        <IconButton
           onClick={onClose}
           aria-label="Đóng thông báo"
-          className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface hover:text-ink"
+          className="-mr-2 -mt-2 text-muted hover:bg-surface hover:text-ink"
         >
           <XIcon />
-        </button>
+        </IconButton>
       )}
     </div>
   );

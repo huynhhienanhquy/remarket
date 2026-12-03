@@ -5,6 +5,9 @@ import { api, apiForQuery } from "@/services/api";
 import { queryKeys } from "@/config/queryClient";
 import { useSession } from "@/contexts/SessionContext";
 import { loginPathFor } from "@/config/route/guards";
+import { urlPage } from "@/utils/urlPage";
+
+type SellerProfileTab = "products" | "reviews";
 
 /**
  * Owns seller-profile tabs, paginated data and favorite actions; inactive tab queries stay disabled.
@@ -17,10 +20,9 @@ export function useSellerProfile() {
   const queryClient = useQueryClient();
   const { viewer, status } = useSession();
   const [reportOpen, setReportOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
 
-  const tab = searchParams.get("tab") === "reviews" ? "reviews" : "products";
-  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const tab: SellerProfileTab = searchParams.get("tab") === "reviews" ? "reviews" : "products";
+  const page = urlPage(searchParams.get("page"));
 
   const profile = useQuery({
     queryKey: queryKeys.profile(id),
@@ -43,10 +45,14 @@ export function useSellerProfile() {
   const favorites = useMutation({
     mutationFn: ({ productId, on }: { productId: string; on: boolean }) =>
       api.favorites.set(productId, on),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["products"] }),
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["products"] }),
+      queryClient.invalidateQueries({ queryKey: ["favorites"] }),
+      queryClient.invalidateQueries({ queryKey: ["ai-products"] }),
+    ]),
   });
 
-  function setTab(next: "products" | "reviews") {
+  function setTab(next: SellerProfileTab) {
     const params = new URLSearchParams(searchParams);
     params.set("tab", next);
     params.delete("page");
@@ -68,8 +74,6 @@ export function useSellerProfile() {
     viewer,
     reportOpen,
     setReportOpen,
-    menuOpen,
-    setMenuOpen,
     tab,
     page,
     profile,

@@ -117,7 +117,10 @@ add empty subfolders, fake assets, duplicated DTOs or a new state library.
 
 ## Styling
 
-- Tokens from `tailwind.config.js`: `page`, `surface`, `surface-subtle`, `ink`,
+- `packages/shared/ui-tokens.json` defines the color, type, spacing, radius,
+  shadow, breakpoint, layer and motion scales. The Tailwind build exposes
+  CSS custom properties and React Native consumes the shared values directly.
+  Web utilities in `tailwind.config.js` include `page`, `surface`, `surface-subtle`, `ink`,
   `muted`, `brand`, `brand-hover`, `brand-soft`, `line`, `input-line`, `accent`,
   `warning-bg`, `danger`, `danger-bg`, `info`, `info-bg`, `focus`; radii
   `rounded-control|card|modal`; z-index `section|header|action-bar|overlay|
@@ -134,6 +137,11 @@ add empty subfolders, fake assets, duplicated DTOs or a new state library.
 - Icons: import from `@/components/common/Icon/Icon` (24px viewBox, 20px default). Give
   icon-only buttons an `aria-label`.
 - Light mode only.
+- Use the shared `Tabs` panels for changing content sections and its `filters`
+  mode for changing the query behind one result list. Use `useMenu` for action
+  menus and the shared Dialog or Drawer when the page must become inert.
+- The marketplace assistant uses local web and Expo components. Its shared
+  AG-UI stream adapter and tool result validation live under `@remarket/api-client/assistant`.
 
 ## API environment
 

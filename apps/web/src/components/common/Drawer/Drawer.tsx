@@ -1,5 +1,6 @@
 import { useId, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
+import { IconButton } from "../Button/IconButton";
 import { useDialogBehavior } from "../Dialog/Dialog";
 import { XIcon } from "../Icon/Icon";
 
@@ -37,6 +38,7 @@ export function Drawer({
 
   return (
     <div
+      data-rm-modal-layer
       className="fixed inset-0 z-overlay !m-0 bg-ink/40 animate-fade-in"
       onClick={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
@@ -60,14 +62,13 @@ export function Drawer({
             {title}
           </h2>
           {dismissible && (
-            <button
-              type="button"
+            <IconButton
               onClick={onClose}
               aria-label="Đóng"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+              className="text-muted hover:bg-surface-subtle hover:text-ink"
             >
               <XIcon />
-            </button>
+            </IconButton>
           )}
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</div>

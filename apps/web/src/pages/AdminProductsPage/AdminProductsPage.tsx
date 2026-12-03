@@ -134,7 +134,7 @@ export function AdminProductsPage() {
         }}><Icon name="download" size={16} />Xuất dữ liệu</button>
       </>} />
     <SectionCard className="admin-table-panel" bodyClassName="p-0 lg:p-0">
-      <Tabs tabs={TABS.map(item => ({ ...item, label: item.value === "PENDING" && pending != null ? <span className="admin-inline-icon">{item.label}<span className="admin-tab-count" aria-hidden="true">{pending}</span></span> : item.label }))} value={tab} onChange={(value) => apply({ status: value === "PENDING" ? null : value })} ariaLabel="Trạng thái tin đăng" />
+      <Tabs mode="filters" tabs={TABS.map(item => ({ ...item, label: item.value === "PENDING" && pending != null ? <span className="admin-inline-icon">{item.label}<span className="admin-tab-count" aria-hidden="true">{pending}</span></span> : item.label }))} value={tab} onChange={(value) => apply({ status: value === "PENDING" ? null : value })} ariaLabel="Trạng thái tin đăng" />
       <div><AdminToolbar>
         <SearchInput value={search} onValueChange={setSearch} onSubmit={() => apply({ q: search.trim() || null })} placeholder="Tìm theo tiêu đề" label="Tìm tin đăng" />
         <ToolbarField label="Danh mục" htmlFor="product-category"><Select id="product-category" value={params.get("category_id") ?? ""} onChange={(event) => apply({ category_id: event.target.value || null })}><option value="">Tất cả danh mục</option>{allCategories.map((category) => <option key={category.id} value={category.id}>{category.parent_id ? "— " : ""}{category.name}</option>)}</Select></ToolbarField>

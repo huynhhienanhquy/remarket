@@ -90,6 +90,13 @@ describe("admin routes through the HTTP adapter", () => {
     const user = userEvent.setup();
     renderAdmin(AdminCategoriesPage, "/admin/categories?status=INACTIVE");
     await user.click(await screen.findByRole("button", { name: /Danh mục kiểm thử/ }));
+    const acceptNew = await screen.findByRole("switch", { name: "Nhận tin đăng mới" });
+    expect(acceptNew).toHaveAccessibleDescription("Người bán có thể chọn danh mục này khi tạo tin đăng.");
+    const wasChecked = acceptNew.getAttribute("checked") !== null;
+    acceptNew.focus();
+    await user.keyboard(" ");
+    if (wasChecked) expect(acceptNew).not.toBeChecked();
+    else expect(acceptNew).toBeChecked();
     await user.click(await screen.findByRole("button", { name: "Kích hoạt" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: /Danh mục kiểm thử/ })).not.toBeInTheDocument());
     expect(await screen.findByRole("button", { name: "Vô hiệu" })).toBeInTheDocument();

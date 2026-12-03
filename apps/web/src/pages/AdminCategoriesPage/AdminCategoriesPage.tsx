@@ -7,6 +7,7 @@ import { AdminMetrics, AdminPill } from "../../components/admin/AdminSummary/Adm
 import { AdminAdvancedFilters, AdminToolbar, ToolbarField } from "../../components/admin/AdminToolbar/AdminToolbar";
 import { QueryErrorAlert } from "../../components/admin/QueryErrorAlert/QueryErrorAlert";
 import { Button } from "../../components/common/Button/Button";
+import { Switch } from "../../components/common/Choice/Choice";
 import { CategoryIcon, categorySymbols, Icon } from "../../components/common/Icon/Icon";
 import { ConfirmDialog } from "../../components/common/Dialog/Dialog";
 import { EmptyState } from "../../components/common/EmptyState/EmptyState";
@@ -249,8 +250,8 @@ export function AdminCategoriesPage() {
             {selected && <FormField label="Trạng thái phát hành" htmlFor="category-editor-status"><Select id="category-editor-status" value={selected.status} disabled={statusMutation.isPending} onChange={() => selected.status === "ACTIVE" ? setConfirmDisable(true) : statusMutation.mutate()}><option value="ACTIVE">Hoạt động (Hiển thị đầy đủ)</option><option value="INACTIVE">Vô hiệu</option></Select></FormField>}
             <div className="category-form-wide"><FormField label="Mô tả ngắn danh mục" htmlFor="category-description" error={fieldError(mutation.error, "description")}><Textarea id="category-description" value={description} maxLength={1000} onChange={event => setDescription(event.target.value)} /></FormField></div>
             <div className="category-form-wide category-switches">
-              <label className="category-switch"><span><strong>Nhận tin đăng mới</strong><small>Người bán có thể chọn danh mục này khi tạo tin đăng.</small></span><input type="checkbox" role="switch" checked={acceptNew} onChange={event => setAcceptNew(event.target.checked)} /></label>
-              <label className="category-switch"><span><strong>Hiển thị trên Trang chủ Marketplace</strong><small>Ghim danh mục vào nhóm nổi bật ngoài trang chủ.</small></span><input type="checkbox" role="switch" checked={showOnHome ?? !parentId} onChange={event => setShowOnHome(event.target.checked)} /></label>
+              <Switch className="category-switch" label="Nhận tin đăng mới" description="Người bán có thể chọn danh mục này khi tạo tin đăng." checked={acceptNew} onChange={event => setAcceptNew(event.target.checked)} />
+              <Switch className="category-switch" label="Hiển thị trên Trang chủ Marketplace" description="Ghim danh mục vào nhóm nổi bật ngoài trang chủ." checked={showOnHome ?? !parentId} onChange={event => setShowOnHome(event.target.checked)} />
             </div>
             <div className="category-form-wide flex flex-wrap items-center justify-end gap-2">
               {selected && <Button variant="ghost" className="mr-auto" onClick={() => selected.status === "ACTIVE" ? setConfirmDisable(true) : statusMutation.mutate()} loading={statusMutation.isPending}>{selected.status === "ACTIVE" ? "Vô hiệu" : "Kích hoạt"}</Button>}
