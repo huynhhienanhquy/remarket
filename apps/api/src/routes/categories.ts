@@ -4,6 +4,7 @@ import { asyncHandler } from "../middleware/errorHandler.js";
 import { ok } from "../shared/api-response.js";
 import { toCategoryNode } from "../shared/dto-mappers.js";
 import type { CategoryRow } from "../shared/dto-mappers.js";
+import { publicLookup } from "../shared/public-lookup.js";
 
 /**
  * Public category tree (detail-project 9.4): `GET /categories` returns the
@@ -14,30 +15,29 @@ import type { CategoryRow } from "../shared/dto-mappers.js";
 
 const router = Router();
 
-router.get(
-  "/",
-  asyncHandler(async (_req, res) => {
-    const rows: CategoryRow[] = await prisma.category.findMany({
-      where: { status: "ACTIVE" },
-      orderBy: [{ sortIndex: "asc" }, { name: "asc" }, { id: "asc" }],
-    });
+// Moderation changes remain visible across replicas as soon as they commit.
+export const publicCategories = publicLookup(async () => {
+  const rows: CategoryRow[] = await prisma.category.findMany({
+    where: { status: "ACTIVE" },
+    orderBy: [{ sortIndex: "asc" }, { name: "asc" }, { id: "asc" }],
+  });
 
-    const byParent = new Map<string | null, CategoryRow[]>();
-    for (const row of rows) {
-      const bucket = byParent.get(row.parentId);
-      if (bucket) bucket.push(row);
-      else byParent.set(row.parentId, [row]);
-    }
+  const byParent = new Map<string | null, CategoryRow[]>();
+  for (const row of rows) {
+    const bucket = byParent.get(row.parentId);
+    if (bucket) bucket.push(row);
+    else byParent.set(row.parentId, [row]);
+  }
 
-    // Attach children in memory; the mapper walks the tree recursively.
-    for (const row of rows) {
-      const children = byParent.get(row.id);
-      if (children && children.length > 0) row.children = children;
-    }
+  // Attach children in memory; the mapper walks the tree recursively.
+  for (const row of rows) {
+    const children = byParent.get(row.id);
+    if (children && children.length > 0) row.children = children;
+  }
 
-    const roots = byParent.get(null) ?? [];
-    ok(res, roots.map(toCategoryNode));
-  }),
-);
+  return (byParent.get(null) ?? []).map(toCategoryNode);
+});
+
+router.get("/", asyncHandler(async (_req, res) => ok(res, await publicCategories.read())));
 
 export { router as categoriesRouter };

@@ -13,7 +13,6 @@ import { ok, okList } from "../shared/api-response.js";
 import type { OrderRow } from "../shared/dto-mappers.js";
 import {
   toOrderDetail,
-  toOrderListItem,
   toReview,
   toSellerSummary,
 } from "../shared/dto-mappers.js";
@@ -25,7 +24,8 @@ import {
   unauthorized,
   validationError
 } from "../shared/errors.js";
-import { DEFAULT_PAGE_SIZE, offsetOf, pageMeta } from "../shared/pagination.js";
+import { DEFAULT_PAGE_SIZE, pageMeta } from "../shared/pagination.js";
+import { readOrders } from "../shared/order-reads.js";
 import type { SellerAggregates } from "../shared/seller-aggregates.js";
 import { EMPTY_AGGREGATES, loadSellerAggregates } from "../shared/seller-aggregates.js";
 import { prisma } from "../utils/prisma.js";
@@ -188,39 +188,7 @@ router.get(
       page_size: query.page_size ?? DEFAULT_PAGE_SIZE,
     };
 
-    const where: Prisma.OrderWhereInput =
-      query.role === "seller" ? { sellerId: viewer.id } : { buyerId: viewer.id };
-    if (query.status !== undefined && query.status !== "ALL") {
-      where.status = query.status;
-    }
-
-    const [orders, total] = await Promise.all([
-      prisma.order.findMany({
-        where,
-        include: { items: true, buyer: true, seller: true },
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        skip: offsetOf(paging),
-        take: paging.page_size,
-      }),
-      prisma.order.count({ where }),
-    ]);
-
-    const rows: OrderRow[] = orders.map((order) => ({
-      ...order,
-      deliveryInfo: null,
-      statusHistory: [],
-      conversation: null,
-    }));
-
-    const counterpartyIds = rows.map((row) =>
-      row.buyerId === viewer.id ? row.sellerId : row.buyerId,
-    );
-    const aggregates = await loadSellerAggregates(counterpartyIds);
-    const items: OrderListItem[] = rows.map((row) => {
-      const base = toOrderListItem(row, viewer.id);
-      return { ...base, counterparty: counterpartySummary(base, row, aggregates) };
-    });
-
+    const { items, total } = await readOrders(viewer.id, query.role, paging, query.status === "ALL" ? undefined : query.status);
     okList(res, items, pageMeta(paging, total));
   }),
 );

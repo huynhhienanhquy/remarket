@@ -116,6 +116,65 @@ describe.skipIf(!enabled)("navigation counts on PostgreSQL", () => {
     }
   });
 
+  it("reads order pages for the selected participant and returns current reputation", async () => {
+    const buyerId = randomUUID(), sellerId = randomUUID(), strangerId = randomUUID();
+    const accountIds = [buyerId, sellerId, strangerId];
+    const categoryId = randomUUID(), productId = randomUUID();
+    try {
+      await prisma.user.createMany({ data: accountIds.map((id) => ({
+        id, fullName: "Order list test", email: `${id}@example.test`, passwordHash: "test-only",
+      })) });
+      await prisma.category.create({ data: { id: categoryId, name: "Order list test", slug: categoryId } });
+      await prisma.product.create({ data: {
+        id: productId, title: "Order list test", description: "Fixture", sellerId, categoryId,
+        condition: "GOOD", provinceCode: "VN-01", deliveryMethod: "MEETUP", price: "100000", shippingFee: "0",
+      } });
+      const completed = await prisma.order.create({ data: {
+        code: randomUUID(), buyerId, sellerId, status: "COMPLETED", deliveryMethod: "MEETUP",
+        subtotal: "9007199254740993", shippingFee: "0", totalAmount: "9007199254740993",
+        createdAt: new Date("2026-01-01"), items: { create: {
+          productId, titleSnapshot: "Original item", conditionSnapshot: "GOOD", price: "9007199254740993", sortOrder: 0,
+        } },
+      } });
+      const pending = await prisma.order.create({ data: {
+        code: randomUUID(), buyerId, sellerId, status: "PENDING", deliveryMethod: "MEETUP",
+        subtotal: "100000", shippingFee: "0", totalAmount: "100000", createdAt: new Date("2026-01-02"),
+      } });
+      const review = await prisma.review.create({ data: {
+        orderId: completed.id, productId, reviewerId: buyerId, reviewedUserId: sellerId, rating: 4,
+      } });
+      const sessions = await Promise.all(accountIds.map((userId) => prisma.session.create({
+        data: { userId, expiresAt: new Date(Date.now() + 600_000) },
+      })));
+      const list = (index: number, query: string) => request(app).get(`/api/v1/orders?${query}`)
+        .set("Authorization", `Bearer ${signAccessToken(sessions[index]!.userId, sessions[index]!.id)}`).expect(200);
+      const first = await list(0, "page_size=1");
+      expect(first.body.data.items.map(({ id }: { id: string }) => id)).toEqual([pending.id]);
+      expect(first.body.data.meta).toMatchObject({ total: 2, total_pages: 2 });
+      const filtered = await list(0, "status=COMPLETED");
+      expect(filtered.body.data.items).toMatchObject([{
+        id: completed.id, role: "buyer", total_amount: "9007199254740993",
+        items: [{ product_id: productId, title_snapshot: "Original item", price: "9007199254740993" }],
+        counterparty: { id: sellerId, rating: 4, review_count: 1, completed_sales_count: 1 },
+      }]);
+      expect(filtered.body.data.meta.total).toBe(1);
+      const sold = await list(1, "role=seller&status=COMPLETED");
+      expect(sold.body.data.items).toMatchObject([{ id: completed.id, role: "seller", counterparty: { id: buyerId } }]);
+      expect((await list(2, "role=seller")).body.data.items).toEqual([]);
+      expect((await list(0, "page=3&page_size=1")).body.data).toEqual({
+        items: [], meta: { page: 3, page_size: 1, total: 2, total_pages: 2 },
+      });
+      await prisma.review.update({ where: { id: review.id }, data: { hiddenAt: new Date() } });
+      expect((await list(0, "status=COMPLETED")).body.data.items[0].counterparty)
+        .toMatchObject({ rating: null, review_count: 0, completed_sales_count: 1 });
+    } finally {
+      await prisma.order.deleteMany({ where: { buyerId } });
+      await prisma.product.deleteMany({ where: { id: productId } });
+      await prisma.user.deleteMany({ where: { id: { in: accountIds } } });
+      await prisma.category.deleteMany({ where: { id: categoryId } });
+    }
+  });
+
   it("keeps profile visibility and category checks fresh after parallelizing reads", async () => {
     const path = `/api/v1/users/${seller}`;
     await request(app).get(path).expect(200);

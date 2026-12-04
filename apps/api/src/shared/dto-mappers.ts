@@ -366,7 +366,10 @@ export type OrderRow = Order & {
   conversation: { id: string } | null;
 };
 
-export function toOrderItemSnapshot(item: OrderItem): import("@remarket/shared").OrderItemSnapshot {
+type OrderListItemRow = Pick<OrderItem, "id" | "productId" | "titleSnapshot" | "conditionSnapshot" |
+  "imagePathSnapshot" | "imageUrl" | "sortOrder"> & { price: OrderItem["price"] | string };
+
+export function toOrderItemSnapshot(item: OrderListItemRow): import("@remarket/shared").OrderItemSnapshot {
   return {
     id: item.id,
     product_id: item.productId,
@@ -407,15 +410,21 @@ function toDeliveryInfo(info: OrderDeliveryInfo | null, method: Order["deliveryM
   };
 }
 
-export function toOrderListItem(order: OrderRow, viewerId: string): OrderListItem {
-  const role = orderRole(order, viewerId);
-  const counterparty = role === "seller" ? order.buyer : order.seller;
-  const aggregates = { rating: null, review_count: 0, completed_sales_count: 0 } as SellerAggregates;
+export type OrderListFields = Pick<Order, "id" | "code" | "status" | "deliveryMethod" | "createdAt" | "expiresAt"> & {
+  totalAmount: Order["totalAmount"] | string;
+  items: OrderListItemRow[];
+};
+
+export function toOrderListSnapshot(
+  order: OrderListFields,
+  role: OrderListItem["role"],
+  counterparty: SellerSummary,
+): OrderListItem {
   return {
     id: order.id,
     code: order.code,
     role,
-    counterparty: toSellerSummary(counterparty, aggregates),
+    counterparty,
     status: order.status,
     delivery_method: order.deliveryMethod,
     items: order.items
@@ -426,6 +435,14 @@ export function toOrderListItem(order: OrderRow, viewerId: string): OrderListIte
     created_at: order.createdAt.toISOString(),
     expires_at: iso(order.expiresAt),
   };
+}
+
+export function toOrderListItem(order: OrderRow, viewerId: string): OrderListItem {
+  const role = orderRole(order, viewerId);
+  const counterparty = role === "seller" ? order.buyer : order.seller;
+  return toOrderListSnapshot(order, role, toSellerSummary(counterparty, {
+    rating: null, review_count: 0, completed_sales_count: 0,
+  }));
 }
 
 export function toOrderDetail(

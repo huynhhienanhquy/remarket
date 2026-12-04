@@ -1,7 +1,6 @@
 import "dotenv/config";
 import { createServer } from "node:http";
 import { env } from "./config/env.js";
-import { createApp } from "./app.js";
 import { prisma, warmHttpDatabasePool } from "./utils/prisma.js";
 import { backgroundPrisma } from "./utils/background-prisma.js";
 import { startJobRunner } from "./jobs/runner.js";
@@ -10,10 +9,14 @@ import { startRealtimeRelay } from "./realtime/relay.js";
 import { disconnectDatabaseClient } from "./utils/database-client.js";
 
 /** HTTP bootstrap (detail-project 3.1): listen, then shut down gracefully. */
+const [{ createApp }, stopRealtimeRelay] = await Promise.all([
+  import("./app.js"),
+  startRealtimeRelay(),
+  warmHttpDatabasePool(),
+]);
 const app = createApp();
 const server = createServer(app);
 const realtime = attachRealtime(server);
-const [, stopRealtimeRelay] = await Promise.all([warmHttpDatabasePool(), startRealtimeRelay()]);
 let stopJobs: () => void = () => undefined;
 server.on("error", (error: NodeJS.ErrnoException) => {
   if (error.code === "EADDRINUSE") {

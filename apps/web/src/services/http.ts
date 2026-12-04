@@ -1,5 +1,5 @@
 import type { ApiSuccess, SessionUser } from "@remarket/shared";
-import { validApiResponse, apiResponseIssue } from "@remarket/shared";
+import { initialResponseValidator } from "@remarket/shared/initial-response-validation";
 import { apiErrorFromResponse } from "@remarket/api-client";
 import { API_BASE_URL } from "../config/environment";
 import { ApiError, networkError } from "../helpers/errors";
@@ -243,7 +243,16 @@ export function resolveApiMediaUrls(value: unknown, key?: string): unknown {
   return value;
 }
 
-async function parseEnvelope<T>(response: Response, path: string, method: string, assertCurrent: () => void): Promise<T> {
+function loadValidation(path: string, method: string) {
+  if (initialResponseValidator.apiSuccessStatus(path, method) !== undefined) {
+    return Promise.resolve(initialResponseValidator);
+  }
+  // Fetch the rest of the contract alongside the first request that needs it.
+  return import("@remarket/shared/response-validation").catch(() => null);
+}
+
+async function parseEnvelope<T>(response: Response, path: string, method: string, assertCurrent: () => void,
+  validation?: ReturnType<typeof loadValidation>): Promise<T> {
   let payload: unknown = null;
   try {
     payload = await response.json();
@@ -253,9 +262,12 @@ async function parseEnvelope<T>(response: Response, path: string, method: string
   if (response.ok) assertCurrent();
 
   if (response.ok) {
-    if (!validApiResponse(path, method, response.status, payload)) {
+    const validator = await (validation ?? loadValidation(path, method));
+    assertCurrent();
+    if (!validator) throw networkError();
+    if (!validator.validApiResponse(path, method, response.status, payload)) {
       throw new ApiError({ code: path.startsWith("/auth/") ? "INVALID_AUTH_RESPONSE" : "INVALID_API_RESPONSE",
-        message: "Phản hồi máy chủ không hợp lệ. Vui lòng thử lại.", status: 502, details: { contract: apiResponseIssue(path, method, response.status, payload) } });
+        message: "Phản hồi máy chủ không hợp lệ. Vui lòng thử lại.", status: 502, details: { contract: validator.apiResponseIssue(path, method, response.status, payload) } });
     }
     const envelope = payload as ApiSuccess<T>;
     return resolveApiMediaUrls(envelope.data) as T;
@@ -281,6 +293,7 @@ async function send<T>(path: string, options: RequestOptions = {}): Promise<T> {
     body = JSON.stringify(options.body);
   }
 
+  const validation = loadValidation(path, method);
   let response: Response;
   try {
     response = await fetch(buildUrl(path, options.query), {
@@ -327,7 +340,7 @@ async function send<T>(path: string, options: RequestOptions = {}): Promise<T> {
   }
 
   try {
-    const data = await parseEnvelope<T>(response, path, method, assertRequestContext);
+    const data = await parseEnvelope<T>(response, path, method, assertRequestContext, validation);
     assertRequestContext();
     return data;
   } catch (error) {

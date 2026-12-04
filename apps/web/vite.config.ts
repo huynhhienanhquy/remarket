@@ -6,12 +6,10 @@ const devApiTarget = process.env.VITE_DEV_API_TARGET || "http://localhost:3000";
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      "@remarket/shared": fileURLToPath(
-        new URL("../../packages/shared/src/index.ts", import.meta.url),
-      ),
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
+    alias: [
+      { find: /^@remarket\/shared$/, replacement: fileURLToPath(new URL("../../packages/shared/src/index.ts", import.meta.url)) },
+      { find: "@", replacement: fileURLToPath(new URL("./src", import.meta.url)) },
+    ],
   },
   server: {
     port: 5173,

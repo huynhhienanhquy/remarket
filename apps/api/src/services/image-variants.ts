@@ -1,5 +1,4 @@
 import { access, readFile } from "node:fs/promises";
-import sharp from "sharp";
 import { getLocalStoragePath, imageVariantPath, putStorageObject, readDatabaseStorageObject, readDatabaseStorageVariant } from "./storage.js";
 import type { ImageVariant, StorageImage } from "./storage.js";
 
@@ -13,6 +12,7 @@ export async function renderImageVariant(contents: Buffer, variant: "card" | "de
     await new Promise<void>((resolve) => waiting.push(resolve));
   } else activeTransforms += 1;
   try {
+    const { default: sharp } = await import("sharp");
     return await sharp(contents, { limitInputPixels: 20_000_000 }).rotate()
       .resize({ width: variant === "card" ? 480 : 1600, withoutEnlargement: true })
       .webp({ quality: variant === "card" ? 78 : 82 }).toBuffer();

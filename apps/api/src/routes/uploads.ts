@@ -4,7 +4,6 @@ import type { Request } from "express";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
-import sharp from "sharp";
 import { API_ERROR_CODES } from "@remarket/shared";
 import { prisma } from "../utils/prisma.js";
 import { asyncHandler, AppError } from "../middleware/errorHandler.js";
@@ -283,6 +282,7 @@ router.post(
       });
     }
 
+    const { default: sharp } = await import("sharp");
     let processed: Buffer;
     try {
       const image = sharp(filePart.data, { failOn: "warning", limitInputPixels: 20_000_000 });

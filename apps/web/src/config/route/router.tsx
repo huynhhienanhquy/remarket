@@ -8,14 +8,14 @@ import { AccountShell } from "../../layouts/AccountShell/AccountShell";
 import { AuthShell } from "../../layouts/AuthShell/AuthShell";
 import { CheckoutShell } from "../../layouts/ChatShell/ChatShell";
 import { MarketplaceShell } from "../../layouts/MarketplaceShell/MarketplaceShell";
+// Keep the two catalogue entry pages in the entry so their first render needs no extra module request.
+import { HomePage } from "../../pages/HomePage/HomePage";
+import { SearchPage } from "../../pages/SearchPage/SearchPage";
 
 // The admin workspace and its CSS are only needed on admin routes.
 const AdminShell = lazy(() => import("../../layouts/AdminShell/AdminShell").then((m) => ({ default: m.AdminShell })));
 
-// Load the current screen only; the login entry need not download every admin,
-// checkout and chat screen. Guards still run before private screens render.
-const HomePage = lazy(() => import("../../pages/HomePage/HomePage").then((m) => ({ default: m.HomePage })));
-const SearchPage = lazy(() => import("../../pages/SearchPage/SearchPage").then((m) => ({ default: m.SearchPage })));
+// Load other screens on demand. Guards run before their private screens render.
 const ProductDetailPage = lazy(() => import("../../pages/ProductDetailPage/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage })));
 const SellerProfilePage = lazy(() => import("../../pages/SellerProfilePage/SellerProfilePage").then((m) => ({ default: m.SellerProfilePage })));
 const LoginPage = lazy(() => import("../../pages/LoginPage/LoginPage").then((m) => ({ default: m.LoginPage })));

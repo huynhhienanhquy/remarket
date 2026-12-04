@@ -11,6 +11,7 @@ import { notFound, validationError } from "../shared/errors.js";
 import { toCategoryNode } from "../shared/dto-mappers.js";
 import { moderationAuditFilter, adminActor, writeAudit } from "../shared/admin-helpers.js";
 import { offsetOf, pageMeta, parsePaging } from "../shared/pagination.js";
+import { publicCategories } from "./categories.js";
 
 /**
  * Category maintenance (detail-project 15): slugs are globally unique, the
@@ -248,6 +249,7 @@ router.post(
       return created;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
+    publicCategories.invalidate();
     ok(res, toCategoryNode(category), 201);
   }),
 );
@@ -322,6 +324,7 @@ router.patch(
       return saved;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
+    publicCategories.invalidate();
     ok(res, toCategoryNode(updated));
   }),
 );

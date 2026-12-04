@@ -149,7 +149,7 @@ export function orderAllowedActions(
 }
 
 
-export function orderRole(order: Order, viewerId: string): "buyer" | "seller" {
+export function orderRole(order: Pick<Order, "sellerId">, viewerId: string): "buyer" | "seller" {
   return order.sellerId === viewerId ? "seller" : "buyer";
 }
 
