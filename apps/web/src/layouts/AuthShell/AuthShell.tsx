@@ -1,11 +1,9 @@
-import { BENEFITS } from "../../data/authBenefits";
 import { Link, Outlet, useSearchParams } from "react-router-dom";
+import authIntroImage from "../../assets/auth-intro.jpg";
+import { Icon } from "../../components/common/Icon/Icon";
 import { Logo } from "../../components/Logo/Logo";
+import { BENEFITS } from "../../data/authBenefits";
 
-/**
- * AuthShell: desktop split 45/55 on brand-soft (ui-spec 3.3). The illustration
- * column is static copy — no invented user counts or testimonials.
- */
 export function AuthShell() {
   const [params] = useSearchParams();
   const returnTo = params.get("returnTo");
@@ -17,21 +15,38 @@ export function AuthShell() {
   return (
     <div className="min-h-screen bg-page">
       <div className="lg:grid lg:min-h-screen lg:grid-cols-[45fr_55fr]">
-        {/* Illustration column (desktop only) */}
-        <aside className="hidden bg-brand-soft px-10 py-12 lg:flex lg:flex-col lg:justify-between xl:px-16">
-          <Logo />
-          <div className="max-w-md space-y-6">
-            <p className="t-hero text-brand">Món đồ cũ. Giá trị mới.</p>
-            <ul className="space-y-3">
-              {BENEFITS.map((benefit) => (
-                <li key={benefit} className="flex gap-3 t-body text-ink">
-                  <span aria-hidden="true" className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand" />
-                  {benefit}
+        <aside aria-label="Giới thiệu ReMarket" className="hidden bg-brand-soft px-5 py-5 text-[#073f24] lg:block xl:px-8">
+          <div className="mx-auto max-w-[560px]">
+            <div className="px-2">
+              <Logo />
+            </div>
+            <p className="mt-4 px-1 text-[clamp(2.5rem,4vw,3.125rem)] font-extrabold leading-[1.08] tracking-[-0.045em]">
+              Món đồ cũ.<br />
+              Giá trị mới.
+            </p>
+            <img
+              src={authIntroImage}
+              alt="Máy ảnh cổ, áo len và túi vải trên bàn gỗ"
+              width={1200}
+              height={400}
+              loading="lazy"
+              className="mt-4 aspect-[20/7] w-full rounded-card bg-surface-subtle object-cover"
+            />
+            <ul className="mt-5 space-y-3 px-2">
+              {BENEFITS.map(({ icon, title, description }) => (
+                <li key={title} className="flex items-center gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-card bg-[#cde8cc]">
+                    <Icon name={icon} size={24} />
+                  </span>
+                  <div>
+                    <p className="text-base font-bold leading-5">{title}</p>
+                    <p className="text-[13px] leading-5 text-ink">{description}</p>
+                  </div>
                 </li>
               ))}
             </ul>
+            <p className="mt-3 px-2 t-meta text-ink">ReMarket — nền tảng trao đổi đồ đã qua sử dụng.</p>
           </div>
-          <p className="t-meta text-muted">ReMarket — nền tảng trao đổi đồ đã qua sử dụng.</p>
         </aside>
 
         {/* Form column */}
