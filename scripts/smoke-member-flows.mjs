@@ -294,8 +294,12 @@ try {
   await screenshot(buyer, "seller-review-mobile"); checks.push("seller-review-mobile");
   await buyer.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1024, deviceScaleFactor: 1, mobile: false });
   await screenshot(buyer, "seller-review-desktop"); checks.push("seller-review-desktop");
+  await buyer.send("Page.bringToFront");
   await click(buyer, "Gửi đánh giá");
   await wait(buyer, "document.body.innerText.includes('Vui lòng chọn số sao đánh giá.')", "rating required before sending");
+  // Validation moves focus in requestAnimationFrame, after the error text can be visible.
+  await wait(buyer, "document.activeElement?.matches('[role=dialog] [role=alert]')", "review validation alert focused");
+  currentCheck = "review rating keyboard navigation";
   await evaluate(buyer, "document.querySelector('[role=dialog] input[type=radio][value=\"1\"]').focus()");
   for (let step = 0; step < 4; step++) {
     await buyer.send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
